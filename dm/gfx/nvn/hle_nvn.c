@@ -3729,6 +3729,34 @@ static void write_texels(const tex_t *t, const view_t *v, const NVNcopyRegion *r
     if (!bpb) { ONCE_LOG("[RED] WriteTexels: unknown format %#x", t->d.format); return; }
     unsigned level = v && v->set_levels ? (unsigned)v->base_level : 0, layer0 = v && v->set_layers ? (unsigned)v->min_layer : 0;
     int is3d = t->d.target == NVN_TEXTURE_TARGET_3D, nz = r->depth ? r->depth : 1;
+    // PEANUTS(upstream-candidate) begin: Android adaptation of nxnative 9d607760. The block-linear paths refuse LINEAR | VIDEO_DECODE,
+    // so Tsukihime's decoded movie frames never reached their texture storage. Vulkan follows CPU writes to that storage.
+#ifdef __ANDROID__
+    if (t->d.flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET)) {
+        if (t->d.target != NVN_TEXTURE_TARGET_2D || level || layer0 || r->zoffset || nz != 1 || bw != 1 || bh != 1 ||
+            r->xoffset < 0 || r->yoffset < 0 || r->width < 0 || r->height < 0 ||
+            (uint64_t)r->xoffset + r->width > t->d.width || (uint64_t)r->yoffset + r->height > t->d.height) {
+            ONCE_LOG("[RED] WriteTexels: invalid region for linear texture format %#x target %d", t->d.format, t->d.target);
+            return;
+        }
+        if (!r->width || !r->height) return;
+        size_t stride = t->d.stride ? t->d.stride : t->L.layer_size / t->d.height;
+        size_t bytes = (size_t)r->width * bpb, x = (size_t)r->xoffset * bpb;
+        size_t src_stride = row ? row : bytes;
+        if (x + bytes > stride || src_stride < bytes) {
+            ONCE_LOG("[RED] WriteTexels: invalid linear texture stride (source %zu, storage %zu, write %zu at %zu)", src_stride, stride, bytes, x);
+            return;
+        }
+        uint8_t *dst = t->mem + (size_t)r->yoffset * stride + x;
+        dm_guest_write_prepare(dst, (size_t)(r->height - 1) * stride + bytes);
+        for (int y = 0; y < r->height; y++) memcpy(dst + (size_t)y * stride, src + (size_t)y * src_stride, bytes);
+        mtl_tex_cpu_written(t);
+        if (t->d.flags & NVN_TEXTURE_FLAGS_VIDEO_DECODE)
+            ONCE_LOG("WriteTexels: wrote a linear video texture (%ux%u, stride %zu)", t->d.width, t->d.height, stride);
+        return;
+    }
+#endif
+    // PEANUTS end
     if (!is3d) {
         size_t wb0 = (size_t)((r->width + bw - 1) / bw) * bpb, row0 = row ? row : wb0, img0 = img ? img : row0 * (size_t)((r->height + bh - 1) / bh);
         // PEANUTS(upstream-candidate): write_region_bl prepares only the touched block-linear byte span per layer
