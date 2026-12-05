@@ -44,6 +44,26 @@ static void reset_sections(void) {
     free(g_force_hits); g_force_hits = NULL;
 }
 
+static unsigned init_trace;
+static void init_sdk(void) { assert(init_trace == 0); init_trace = 1; }
+static void init_subsdk(void) { assert(init_trace == 1); init_trace = 2; }
+static void init_main(void) { assert(init_trace == 2); init_trace = 3; }
+
+static void test_module_init_order(void) {
+    module_t modules[] = {
+        {.name = "main", .base = (uint8_t *)((uintptr_t)init_main - 1), .init = 1},
+        {.name = "subsdk0", .base = (uint8_t *)((uintptr_t)init_subsdk - 1), .init = 1},
+        {.name = "sdk", .base = (uint8_t *)((uintptr_t)init_sdk - 1), .init = 1},
+        {.name = "nro", .base = (uint8_t *)((uintptr_t)init_main - 1), .init = 1, .nro = 1},
+    };
+    g_mod = modules;
+    g_nmod = sizeof modules / sizeof modules[0];
+    run_module_inits();
+    assert(init_trace == 3);
+    g_nmod = 0;
+    g_mod = NULL;
+}
+
 // Failures run in a child, so duplicate rejection and the hard stub limit are checked without killing the suite.
 static void expect_abort(int duplicate) {
     pid_t pid = fork(); assert(pid >= 0);
@@ -59,6 +79,8 @@ static void expect_abort(int duplicate) {
 }
 
 int main(void) {
+    test_module_init_order();
+
     // Empty/missing sections must still give misses after lazy initialization.
     assert(!hle_implements("absent")); assert(!hle_implements("absent"));
     force_init(); assert(!force_lookup("absent")); reset_sections();

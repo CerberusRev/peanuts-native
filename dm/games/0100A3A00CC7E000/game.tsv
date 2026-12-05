@@ -1,0 +1,24 @@
+# CLANNAD, 1.0.7 (v458752), Nintendo SDK 6.6.0.
+
+title_id	0100A3A00CC7E000
+program_id	0100A3A00CC7E000
+name	CLANNAD
+ipa	CLANNAD.ipa
+app_category	public.app-category.games
+
+build	v458752	1.0.7	main=cf38595316baa425e792ce5cd122dfc6	subsdk0=a6af0b45ab496db9e28dd3f8d21a8fee	sdk=31fbd0dce913639a7f32f76697e3bf8a
+package	v458752
+shader_versions	v458752
+
+modules	main subsdk0 sdk
+romfs_marker	SHADER.PAK
+
+# Initial memory layout from the local executable survey.
+mem_reserve	0xe0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+shader_groups	/SHADER.PAK=shader
+shader_note	CLANNAD shaders

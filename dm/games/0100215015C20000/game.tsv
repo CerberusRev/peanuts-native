@@ -1,0 +1,23 @@
+# ATRI -My Dear Moments-, 1.0.1 (v65536), Nintendo SDK 11.4.0.
+
+title_id	0100215015C20000
+program_id	0100215015C20000
+name	ATRI -My Dear Moments-
+ipa	ATRIMyDearMoments.ipa
+app_category	public.app-category.games
+
+build	v65536	1.0.1	main=ef59916b51acd114d4663d395b6c6ac1	subsdk1=535249a546887cac875a099e9c8ef367	sdk=b39add63421be525d352e576dab438d3
+package	v65536
+shader_versions	v65536
+
+modules	main subsdk1 sdk
+romfs_marker	root.pfs
+
+# Initial memory layout from the local executable survey.
+mem_reserve	0xe0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+shader_note	No NVN shaders. The game uses desktop OpenGL.

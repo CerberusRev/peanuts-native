@@ -1,0 +1,37 @@
+# kind: evidence  CLANNAD shaders (BNSH / BAHS in RomFS + main) → control section + code area keys (dm/gfx/tools/shader_split.py)
+# column 5 records where each key first appears; no PC shader pairing supplied
+package	index	stage	dm_ctl_sha16	source
+ps_shader.bin	0	pixel	5da77faf446d7868	/SHADER.PAK#BNSH@0x1000#var0
+ps_shader.bin	1	pixel	6677fea6d7f5724b	/SHADER.PAK#BNSH@0x10000#var0
+ps_shader.bin	2	pixel	3b344c9a8e6c5db9	/SHADER.PAK#BNSH@0x13000#var0
+ps_shader.bin	3	pixel	f45dddcbfa6738bd	/SHADER.PAK#BNSH@0x16000#var0
+ps_shader.bin	4	pixel	8e2b77ddc111b7d9	/SHADER.PAK#BNSH@0x19000#var0
+ps_shader.bin	5	pixel	51ed45a84de72d61	/SHADER.PAK#BNSH@0x1c000#var0
+ps_shader.bin	6	pixel	451395258cb7480f	/SHADER.PAK#BNSH@0x1f000#var0
+vs_shader.bin	0	vertex	4f234ed43f956057	/SHADER.PAK#BNSH@0x24000#var0
+ps_shader.bin	7	pixel	9c66b77cb6971619	/SHADER.PAK#BNSH@0x27000#var0
+vs_shader.bin	1	vertex	99c8e7014b4b924f	/SHADER.PAK#BNSH@0x2a000#var0
+vs_shader.bin	2	vertex	307e19deb6b46e8d	/SHADER.PAK#BNSH@0x2d000#var0
+vs_shader.bin	3	vertex	d218e6f2e171a8e9	/SHADER.PAK#BNSH@0x30000#var0
+vs_shader.bin	4	vertex	8ecf0bf2260f3dc6	/SHADER.PAK#BNSH@0x33000#var0
+ps_shader.bin	8	pixel	59067d5e593264b5	/SHADER.PAK#BNSH@0x36000#var0
+ps_shader.bin	9	pixel	6c75d76a640d4f7f	/SHADER.PAK#BNSH@0x39000#var0
+ps_shader.bin	10	pixel	820137cd0d3c9770	/SHADER.PAK#BNSH@0x3c000#var0
+ps_shader.bin	11	pixel	399b1a7b9b9604c6	/SHADER.PAK#BNSH@0x3f000#var0
+vs_shader.bin	5	vertex	734456a4490c3c6c	/SHADER.PAK#BNSH@0x4000#var0
+ps_shader.bin	12	pixel	dca86f5dd89a1c9e	/SHADER.PAK#BNSH@0x42000#var0
+ps_shader.bin	13	pixel	8c5d7c425654c90f	/SHADER.PAK#BNSH@0x45000#var0
+ps_shader.bin	14	pixel	922a2738d3aa17f4	/SHADER.PAK#BNSH@0x48000#var0
+ps_shader.bin	15	pixel	3c44b7d15946bad5	/SHADER.PAK#BNSH@0x4b000#var0
+ps_shader.bin	16	pixel	ed776a4fd2a164b4	/SHADER.PAK#BNSH@0x4e000#var0
+ps_shader.bin	17	pixel	f94c67a38b2bf99a	/SHADER.PAK#BNSH@0x51000#var0
+ps_shader.bin	18	pixel	8977df990efcbd58	/SHADER.PAK#BNSH@0x54000#var0
+ps_shader.bin	19	pixel	8d29e10671404307	/SHADER.PAK#BNSH@0x57000#var0
+ps_shader.bin	20	pixel	9d750593e52064f2	/SHADER.PAK#BNSH@0x5a000#var0
+ps_shader.bin	21	pixel	1e507138a224b75f	/SHADER.PAK#BNSH@0x5d000#var0
+ps_shader.bin	22	pixel	d9356dad71e8a862	/SHADER.PAK#BNSH@0x60000#var0
+ps_shader.bin	23	pixel	0d326fedc72c0bc8	/SHADER.PAK#BNSH@0x63000#var0
+ps_shader.bin	24	pixel	bb36b4a2d2e519f6	/SHADER.PAK#BNSH@0x66000#var0
+vs_shader.bin	6	vertex	5077df6ffdc70659	/SHADER.PAK#BNSH@0x7000#var0
+ps_shader.bin	25	pixel	177e8eae87f5d4ee	/SHADER.PAK#BNSH@0xa000#var0
+ps_shader.bin	26	pixel	3ab04d6af35b27cc	/SHADER.PAK#BNSH@0xd000#var0

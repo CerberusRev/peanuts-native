@@ -1,0 +1,24 @@
+# CLANNAD Side Stories, 1.0.0 (v0), Nintendo SDK 10.8.2.
+
+title_id	01007B501372C000
+program_id	01007B501372C000
+name	CLANNAD Side Stories
+ipa	CLANNADSideStories.ipa
+app_category	public.app-category.games
+
+build	v0	1.0.0	main=ab53346df8d55798ab3304d1712f9966	subsdk0=9fafcfc111ed558a5234bd724befef48	sdk=0617f669301f922a811886048dd7b41a
+package	v0
+shader_versions	v0
+
+modules	main subsdk0 sdk
+romfs_marker	SHADER.PAK
+
+# Initial memory layout from the local executable survey.
+mem_reserve	0xe0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+shader_groups	/SHADER.PAK=shader
+shader_note	CLANNAD Side Stories shaders

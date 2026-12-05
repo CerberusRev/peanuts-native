@@ -68,6 +68,10 @@ def payoff(gap):   # the Gaps order: open gaps, then blocked, kept and unreviewe
 
 # The host's build-keyed rows: (table, the start of the row's label ('' = any), main build ('' = any), entry); the first that fits classifies a row
 HOST_BINDING = [
+    ('k_prototype_wait', '', '', {'what': 'Prototype LightEvent timed polling backoff', 'now': 'build', 'goal': 'engine', 'purpose': 'power',
+     'why': 'these builds share an event wrapper that turns a timed wait into a zero-timeout poll',
+     'blocked': 'a new build needs its wait wrapper and original instruction checked',
+     'checked': 'verified in five main builds; cooler play reported on the AYN Odin2 Portal for four titles, 2026-12-05'}),
     # PEANUTS: Document the two exact builds with reviewed clock hooks.
     ('', '', '4b159f0f7a360669738390ee8657b4f0', {'what': 'ASTRAL CHAIN elapsed-time step on Android', 'now': 'build', 'goal': 'game', 'purpose': 'frame rate',
      'why': 'the elapsed-time hook and its cinematic flag are verified for this build', 'blocked': 'a new build needs its clock and timer hooks checked'}),

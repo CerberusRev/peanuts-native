@@ -1,0 +1,24 @@
+# LOOPERS, 1.0.1 (v65536), Nintendo SDK 13.3.0.
+
+title_id	010062A0178A8000
+program_id	010062A0178A8000
+name	LOOPERS
+ipa	LOOPERS.ipa
+app_category	public.app-category.games
+
+build	v65536	1.0.1	main=fe6c7706f0b7861ec4d35b3fec1bf351	subsdk0=7e9f31f59e001cf5d9b546ffb233f480	sdk=2bf3519216f5b9d3e8ce26863c2e98b6
+package	v65536
+shader_versions	v65536
+
+modules	main subsdk0 sdk
+romfs_marker	SHADER.PAK
+
+# Initial memory layout from the local executable survey.
+mem_reserve	0xe0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+shader_groups	/SHADER.PAK=shader
+shader_note	LOOPERS shaders

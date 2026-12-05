@@ -1037,6 +1037,36 @@ static void option_apply_patches(module_t *m) {
     plat_icache_invalidate(m->base, m->text_end);
     LOG("%s: selected option code patches: %d words", m->name, n);
 }
+
+// Prototype's LightEvent wrapper passes a zero TimeSpan in its timed branch.
+// Give that branch about 1 ms to sleep. The SDK still wakes on the event and
+// the wrapper's untimed branch remains a normal WaitLightEvent.
+static void prototype_light_event_wait_apply(module_t *m) {
+    static const struct { const char *build; uint32_t offset; } k_prototype_wait[] = {
+        {"eb351bc21d51d1079d59564f4293a60f", 0x203f18},   // LUNARiA 1.0.0
+        {"fe6c7706f0b7861ec4d35b3fec1bf351", 0x1d9248},   // LOOPERS 1.0.1
+        {"ab53346df8d55798ab3304d1712f9966", 0x1a96cc},   // CLANNAD Side Stories 1.0.0
+        {"cf38595316baa425e792ce5cd122dfc6", 0x11417c},   // CLANNAD 1.0.7
+        {"c6bee3d172c62c21c9d3788d96542c8b", 0x13901c},   // Summer Pockets REFLECTION BLUE 1.0.1
+    };
+    if (m->nro || strcmp(m->name, "main")) return;
+    for (size_t i = 0; i < sizeof k_prototype_wait / sizeof k_prototype_wait[0]; i++) {
+        if (strcmp(m->build_id, k_prototype_wait[i].build)) continue;
+        uint32_t offset = k_prototype_wait[i].offset;
+        uint32_t expected = 0xaa1f03e1;   // mov x1, xzr
+        uint32_t replacement = 0xd2a00201;   // movz x1, #16, lsl #16 (1,048,576 ns)
+        if (offset + sizeof expected > m->text_end ||
+            memcmp(m->base + offset, &expected, sizeof expected)) {
+            LOG("[RED] Prototype LightEvent wait: instruction at main+%#x did not match; skipped", offset);
+            return;
+        }
+        memcpy(m->base + offset, &replacement, sizeof replacement);
+        plat_icache_invalidate(m->base + offset, sizeof replacement);
+        LOG("Prototype LightEvent wait: timed branch at main+%#x sleeps up to 1.05 ms", offset);
+        return;
+    }
+}
+
 static uint64_t fpslocker_reserve(module_t *m,uint64_t size) {
     if (strcmp(m->name,"main")) return size;
     // arena_reserve sizes the same allocation before map_image consumes it.
@@ -1104,6 +1134,7 @@ static void map_image(module_t *m, const char *dir) {
         m->base = a + pre;
         memcpy(m->base, raw, fl); memcpy(a, raw + fl, sz - bl - fl); if (bl) memcpy(m->base + m->back_off, raw + sz - bl, bl);
         free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); rt_pool_apply(m); option_apply_patches(m); fpslocker_apply_plan(m);
+        prototype_light_event_wait_apply(m);
         if (bl && mprotect(m->base + m->back_off, bl, PROT_READ | PROT_EXEC)) die("%s mprotect back patch", m->name);
         uint64_t rx = (m->text_end + 0x3FFF) & ~0x3FFFull;
         if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
@@ -1116,6 +1147,7 @@ static void map_image(module_t *m, const char *dir) {
     m->base = module_mmap(m->name, m->size, m->nro);   // PEANUTS: module arena (see above)
     if (m->base == MAP_FAILED) die("%s mmap", m->name);
     memcpy(m->base, raw, sz); free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); rt_pool_apply(m); option_apply_patches(m); fpslocker_apply_plan(m);
+    prototype_light_event_wait_apply(m);
     uint64_t rx = (m->text_end + 0x3FFF) & ~0x3FFFull;
     if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
     uint64_t po = m->patch_off & ~0x3FFFull;
@@ -1281,10 +1313,11 @@ void load_modules(const char *dir, const char **names, int n) {
 
 // PEANUTS: hle_svc.c's; units linked without it (host unit tests) take this one, which has no views to check
 __attribute__((weak)) void svc_hook_views_check(void) {}
-// Plays the role of rtld's InitModules (rtld+0x830): call each module's DT_INIT in forward order of the load list.
+// Horizon's rtld discovers the modules in address order and calls DT_INIT from the tail of that list.
+// SDK constructors must run before main can use their globals, such as std::cout.
 // The timing is decided by nn::init::Start: after nninitStartup and _init_libc2, before nnMain (the 4th argument callback of Start).
 void run_module_inits(void) {
-    for (int i = 0; i < g_nmod; i++) {
+    for (int i = g_nmod - 1; i >= 0; i--) {
         module_t *m = &g_mod[i];
         // PEANUTS begin: DM_MOD_INIT_ARRAY=1 (a test switch, off by default): a module without DT_INIT that has an init_array (a mod's own module built with
         // devkitA64, such as Luminescent Platinum's subsdk1: 5 entries, static constructors) gets its entries called here in order. rtld calls DT_INIT only,
