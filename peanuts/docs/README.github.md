@@ -349,9 +349,7 @@ Peanuts Native is a fork of [Banana Native](https://git.eden-emu.dev/moceure/Ban
 [Eden Duo](https://github.com/igawa6/eden-duo).
 
 Some fixes are adapted from [nx2android](https://github.com/shirai91/nx2android) (MIT). Miis are drawn with
-[vee](https://github.com/j0lol/vee) and [bcdec](https://github.com/iOrange/bcdec) (both MIT). Animal Crossing: New
-Horizons' 60 fps choice uses [ACNH 60 FPS + SpeedFix](https://github.com/tmouh/acnh-60fps) v1.4.5 by tmouh
-(CC BY-NC 4.0). Frame generation is ported from Eden and lsfg-vk.
+[vee](https://github.com/j0lol/vee) and [bcdec](https://github.com/iOrange/bcdec) (both MIT). Frame generation is ported from Eden and lsfg-vk.
 
 ### Contributors <!-- PEANUTS -->
 

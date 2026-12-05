@@ -80,6 +80,9 @@ if (!(nxPackEngine in ['fake', 'native'])) throw new GradleException("nxPackEngi
 def nxKits = providers.gradleProperty('nxKits').getOrElse('bundled')
 if (!(nxKits in ['bundled', 'remote'])) throw new GradleException("nxKits must be bundled or remote, not $nxKits")
 if (nxKits == 'remote' && !(nxGenericHost && nxPackEngine == 'native')) throw new GradleException('-PnxKits=remote needs the generic host and the native pack engine')
+def nxKitsRepo = providers.gradleProperty('nxKitsRepo').getOrElse('igawa6/peanuts-native')
+if (!(nxKitsRepo ==~ /[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9_.-]+/) || nxKitsRepo.endsWith('/.') || nxKitsRepo.endsWith('/..'))
+    throw new GradleException('nxKitsRepo must be a GitHub owner/repository')
 // PEANUTS: the releases' signing key (BUILD-KITS.md, Signing): a remote app takes a fetched manifest, history or index only with its signature (Kits.signed).
 // peanuts/kits/signing-key.pub (kits.py keygen), or -PnxKitsKey=<file> for a test key
 // PEANUTS: mod kits (BUILD-KITS.md, "Mod kits"): a bundled APK brings each port's newest kit, a remote one gets it when the mod is added; -PnxModKits=true (the default)
@@ -436,6 +439,7 @@ android {
         buildConfigField 'String', 'NX_REWRITER', "\"$nxRewriter\""
         buildConfigField 'boolean', 'NX_GENERIC_HOST', "$nxGenericHost"   // PEANUTS: Native.java/PackService.java branch on this instead of the per-title libnxhost_<id>.so name
         buildConfigField 'String', 'NX_KITS', "\"$nxKits\""   // PEANUTS: bundled or remote (dev.peanuts.build.Kits)
+        buildConfigField 'String', 'NX_KITS_REPO', "\"$nxKitsRepo\""
         buildConfigField 'String', 'NX_KITS_KEY', "\"$nxKitsKey\""   // PEANUTS: the releases' public key (Kits.signed); empty: a bundled APK that fetches no kits
         buildConfigField 'boolean', 'NX_MOD_KITS', "$nxModKits"   // PEANUTS: whether a newer mod kit may come from the releases (dev.peanuts.build.ModKits)
         externalNativeBuild {

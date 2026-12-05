@@ -47,7 +47,9 @@ public final class Kits {
     private Kits() {}
 
     /** The kits' release: fixed links on github.com, no API call (the releases API allows 60 calls an hour per address without a token) */
-    static final String BASE = "https://github.com/igawa6/peanuts-native/releases/download/kits/";
+    static final String BASE = "https://github.com/" + BuildConfig.NX_KITS_REPO + "/releases/download/kits/";
+
+    public static String releasePage() { return "https://github.com/" + BuildConfig.NX_KITS_REPO + "/releases/tag/kits"; }
     /** Where a download may come from: github.com redirects release assets to its object storage */
     static final List<String> HOSTS = Arrays.asList("github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com");
     static final String BAKED = "kits/manifest.tsv", FETCHED = "manifest.tsv";

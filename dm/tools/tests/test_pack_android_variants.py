@@ -1,9 +1,5 @@
 # PEANUTS: new file (a frame rate that starts a variant: Animal Crossing: New Horizons' 60 fps speed fix, dm/games/01006F8002326000/speedfix60)
-"""A variant's game data as rows of changed bytes (dm/tools/romfs_rows.py), a third-party IPS as cut rows (dm/tools/ips_rows.py), the pack step's variant rows
-(scripts/pack_android.py variant_overlays) and Animal Crossing: New Horizons' data, licence notice and wiring. No game data: the files here are made up, and the
-ACNH checks read only the repository's own rows."""
-import hashlib
-import importlib.util
+"""Test patch conversion, variant overlays, and launch wiring with synthetic inputs."""
 import io
 import os
 import random
@@ -232,55 +228,12 @@ class VariantRewrite(unittest.TestCase):
         self.assertFalse((self.d / 'pack/60').exists())
 
 
-def load_patches():
-    spec = importlib.util.spec_from_file_location('acnh_patches', ACNH / 'patches.py'); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    return m
-
-
-class AnimalCrossing(unittest.TestCase):
-    def test_the_variant_cuts_are_the_mods_rows_for_303_only(self):
-        m = load_patches()
-        self.assertEqual(list(m.VARIANT_CUTS), ['60'])
-        self.assertEqual(list(m.VARIANT_CUTS['60']), ['ff1d1c05670db6021c85b624a710b963'])
-        cuts = m.VARIANT_CUTS['60']['ff1d1c05670db6021c85b624a710b963']
-        self.assertEqual(len(cuts), 6810, "the IPS's 6,810 records")
-        self.assertTrue(all(len(ob) == len(nb) and ob != nb for _, ob, nb, _ in cuts), 'every row changes bytes in place')
-        self.assertTrue(all(why.startswith('ACNH 60 FPS + SpeedFix (tmouh): ') for *_, why in cuts))
-        self.assertEqual(len({o for o, *_ in cuts}), len(cuts), 'no offset twice')
-        self.assertFalse(getattr(m, 'CUTS', {}), "the game's own code has no cut")
-        for rel, sha in m._SPEEDFIX_SHA256.items():
-            self.assertEqual(hashlib.sha256((ACNH / rel).read_bytes()).hexdigest(), sha, rel)
-
-    def test_the_game_data_rows(self):
-        frs = romfs_rows.load(ACNH / 'speedfix60/romfs.tsv')
-        self.assertEqual(sorted(f.path for f in frs), ['Bcsv/ItemNpcFtrActionParam.bcsv', 'Bcsv/ItemNpcWherearenFtrActionParam.bcsv', 'Bcsv/NpcInterest.bcsv', 'Pack/StaticParam.pack'])
-        new = sum(len(nb) for f in frs for _, _, nb in f.rows)
-        self.assertLess(new, sum(f.new_size for f in frs) // 4, 'only changed bytes, no whole game file')
-        self.assertLess((ACNH / 'speedfix60/romfs.tsv').stat().st_size, 512 * 1024)
-
-    def test_the_licence_notice(self):
-        n = (ACNH / 'speedfix60/NOTICE.md').read_text(encoding='utf-8')
-        for want in ('CC BY-NC 4.0', 'tmouh', 'https://github.com/tmouh/acnh-60fps', 'v1.4.5', 'https://creativecommons.org/licenses/by-nc/4.0/', 'converted', 'unchanged',
-                     'FF1D1C05670DB6021C85B624A710B963.ips', 'No game file is in this folder'):
-            self.assertIn(want, n)
-        for f in ('main.tsv', 'romfs.tsv'):
-            self.assertIn('NOTICE.md', (ACNH / 'speedfix60' / f).read_text(encoding='utf-8').splitlines()[0], f + ' points to the notice')
-        self.assertIn('CC BY-NC 4.0', (ACNH / 'patches.py').read_text(encoding='utf-8'))
-
-    def test_credits(self):
-        for f, want in ((ACNH / 'README.md', 'tmouh'), (REPO / 'README.md', 'tmouh'), (REPO / 'android/NOTICE.md', 'tmouh'),
-                        (REPO / 'android/app/src/main/java/dev/peanuts/ui/AboutData.java', '{"ACNH 60 FPS + SpeedFix", "tmouh\'s 60 fps for Animal Crossing", "CC BY-NC 4.0", "https://github.com/tmouh/acnh-60fps"}')):
-            with self.subTest(f=f.name):
-                t = f.read_text(encoding='utf-8')
-                self.assertIn(want, t); self.assertIn('acnh-60fps', t)
-
-    def test_profile_rows(self):
-        t = (ACNH / 'game.tsv').read_text(encoding='utf-8')
-        for row in ('fps_limit_present\t1', 'fps_modes\t60', 'variant\t60\tmain\t60fps', 'variant_romfs\t60\tspeedfix60/romfs.tsv'):
-            self.assertIn('\n' + row + '\n', t)
-        self.assertNotRegex(t, r'(?m)^fps_limit\t', 'no fps_limit: opt-in present pacing (60 fps by default since 0.1.8)')
-        self.assertNotIn('A226048605D3597F', (ACNH / 'speedfix60/main.tsv').read_text(encoding='utf-8'), "the mod's sdk patch is not used")
-        self.assertFalse(list((ACNH / 'speedfix60').glob('*.ips')), 'no IPS shipped')
+class FrameRateVariants(unittest.TestCase):
+    def test_animal_crossing_uses_the_standard_profile(self):
+        rows = (ACNH / "game.tsv").read_text(encoding="utf-8").splitlines()
+        self.assertIn("fps_target\t30", rows)
+        self.assertFalse(any(row.startswith(("variant\t", "variant_romfs\t")) for row in rows))
+        self.assertFalse(any((ACNH / "speedfix60").glob("*.tsv")))
 
     def test_the_start(self):
         act = (SRC / 'GameActivity.java').read_text(encoding='utf-8')

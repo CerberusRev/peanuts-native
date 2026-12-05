@@ -30,7 +30,7 @@ public class Context {
     }
 }''',
     'dev/nxnative/android/BuildConfig.java': '''package dev.nxnative.android;
-public final class BuildConfig { public static final String NX_KITS = "remote", VERSION_NAME = "0.1.10", NX_KITS_KEY = ""; public static final boolean NX_MOD_KITS = true; }''',
+public final class BuildConfig { public static final String NX_KITS = "remote", VERSION_NAME = "0.1.10", NX_KITS_KEY = "", NX_KITS_REPO = "example/peanuts-fork"; public static final boolean NX_MOD_KITS = true; }''',
 }
 
 
@@ -93,7 +93,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('r("Build kits", "kit")', read(APP / 'src/main/java/dev/peanuts/ui/SettingsSections.java'))
         self.assertIn('dev.peanuts.build.KitsAhead', read(APP / 'src/main/AndroidManifest.xml'))
         k = read(BUILD / 'Kits.java')
-        self.assertIn('static final String BASE = "https://github.com/igawa6/peanuts-native/releases/download/kits/";', k, 'only the app\'s own releases')
+        self.assertIn('static final String BASE = "https://github.com/" + BuildConfig.NX_KITS_REPO + "/releases/download/kits/";', k, 'only the app\'s own releases')
         self.assertNotIn('import android.util', k, 'Kits runs on a plain JVM in this test')
 
     def test_no_dead_end_after_the_notification(self):

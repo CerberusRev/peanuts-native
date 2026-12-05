@@ -28,7 +28,7 @@
 
 ## Fork release
 
-Peanuts Native Fork 0.1.0 bundles 162 profiles, including new visual novels and fixes for startup crashes and high temperatures in Prototype engine games. See the release notes for the tested game versions, downloads, and save migration instructions. [Fork releases](https://github.com/CerberusRev/peanuts-native/releases)
+Peanuts Native Fork 0.1.0 supports 162 profiles with downloadable build kits, including new visual novels and fixes for startup crashes and high temperatures in Prototype engine games. See the release notes for tested game versions, downloads, and save migration instructions. [Fork releases](https://github.com/CerberusRev/peanuts-native/releases)
 
 The fork's build recipe and exact APK profile list are in [FORK-BUILD.md](FORK-BUILD.md) and [FORK-PROFILES.txt](FORK-PROFILES.txt). The supported-games table below follows the upstream release.
 
@@ -371,9 +371,7 @@ Peanuts Native is a fork of [Banana Native](https://git.eden-emu.dev/moceure/Ban
 [Eden Duo](https://github.com/igawa6/eden-duo).
 
 Some fixes are adapted from [nx2android](https://github.com/shirai91/nx2android) (MIT). Miis are drawn with
-[vee](https://github.com/j0lol/vee) and [bcdec](https://github.com/iOrange/bcdec) (both MIT). Animal Crossing: New
-Horizons' 60 fps choice uses [ACNH 60 FPS + SpeedFix](https://github.com/tmouh/acnh-60fps) v1.4.5 by tmouh
-(CC BY-NC 4.0). Frame generation is ported from Eden and lsfg-vk. <!-- PEANUTS: credits trimmed 2026-12-01 -->
+[vee](https://github.com/j0lol/vee) and [bcdec](https://github.com/iOrange/bcdec) (both MIT). Frame generation is ported from Eden and lsfg-vk. <!-- PEANUTS: credits trimmed 2026-12-01 -->
 
 ### Contributors <!-- PEANUTS -->
 

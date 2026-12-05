@@ -68,6 +68,8 @@ public final class KitsJvmTest {
     interface IORunnable { void run() throws IOException; }
 
     public static void main(String[] args) throws Exception {
+        check(Kits.BASE.equals("https://github.com/example/peanuts-fork/releases/download/kits/"), "kit downloads use the configured repository");
+        check(Kits.releasePage().equals("https://github.com/example/peanuts-fork/releases/tag/kits"), "manual kit imports point at the same release");
         byte[] kit = zip("kit.tsv", "format\t1\ntitle_id\t" + ID + "\n", "dm/games/" + ID + "/game.tsv", "name\tKit's game.tsv\n",
                 "dm/games/" + ID + "/shader_pairs.tsv", "00000000000000aa\t00000000000000bb\n", "dm/games/" + ID + "/sub/table.tsv", "x\n",
                 "profiles/" + ID + ".profile.bin", "PNRP");

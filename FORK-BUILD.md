@@ -1,5 +1,7 @@
 # Build Peanuts Native Fork 0.1.0
 
+For version code 10001 with downloadable kits, see [FORK-REMOTE.md](FORK-REMOTE.md).
+
 The APK for `fork-v0.1.0` was built from Git tree `f1750308f254addff0530974dc503decb1b01acc`, based on fork commit `019e95a71c37014089e799519ba2f5247317962a`. The release tag includes the same build inputs, plus the fork README, contribution notes, and this build recipe. `FORK-PROFILES.txt` records the 162 profiles in the APK. The fork uses `dev.nxnative.android.peanutsfork` and bundled game profiles.
 
 ## Build inputs
