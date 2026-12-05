@@ -30,11 +30,11 @@
 
 Peanuts Native Fork 0.1.0 supports 162 profiles with downloadable build kits, including new visual novels and fixes for startup crashes and high temperatures in Prototype engine games. See the release notes for tested game versions, downloads, and save migration instructions. [Fork releases](https://github.com/CerberusRev/peanuts-native/releases)
 
-The fork's build recipe and exact APK profile list are in [FORK-BUILD.md](FORK-BUILD.md) and [FORK-PROFILES.txt](FORK-PROFILES.txt). The supported-games table below follows the upstream release.
+The fork's build recipe and exact APK profile list are in [FORK-BUILD.md](FORK-BUILD.md) and [FORK-PROFILES.txt](FORK-PROFILES.txt).
 
 ## Contents <!-- PEANUTS -->
 
-[Supported games](#supported-games) | [Features](#features) | [What you need](#what-you-need) | [Getting started](#getting-started) | [Settings](#settings-worth-knowing) | [Companions](#companions) | [FAQ](#faq) | [Contributing](#contributing) | [Credits](#credits-and-license) <!-- PEANUTS -->
+[Games added by this fork](#games-added-by-this-fork) | [Upstream supported games](#supported-games) | [Features](#features) | [What you need](#what-you-need) | [Getting started](#getting-started) | [Settings](#settings-worth-knowing) | [Companions](#companions) | [FAQ](#faq) | [Contributing](#contributing) | [Credits](#credits-and-license) <!-- PEANUTS -->
 
 ## What it is
 
@@ -47,7 +47,25 @@ companion for that game: a map, your party, items or quests, read live from the 
 use the same package format as [Eden Duo](https://github.com/igawa6/eden-duo), so every Eden Duo companion works here
 too.
 
+## Games added by this fork
+
+These nine profiles ship in Peanuts Native Fork 0.1.0. Test status reflects what was checked on the AYN Odin 2 Portal.
+
+| Game | Switch update | Title ID | Odin test status |
+| --- | --- | --- | --- |
+| [WITCH ON THE HOLY NIGHT](dm/games/010012A017F18000/README.md) (local release) | 1.0.3 | `010012A017F18000` | Played |
+| [Aokana - Four Rhythms Across the Blue](dm/games/0100990011866000/README.md) | 1.02 | `0100990011866000` | Played |
+| [CLANNAD](dm/games/0100A3A00CC7E000/README.md) | 1.0.7 | `0100A3A00CC7E000` | Played |
+| [CLANNAD Side Stories](dm/games/01007B501372C000/README.md) | 1.0.0 | `01007B501372C000` | Played |
+| [LOOPERS](dm/games/010062A0178A8000/README.md) | 1.0.1 | `010062A0178A8000` | Played |
+| [LUNARiA -Virtualized Moonchild-](dm/games/010020901D47E000/README.md) | 1.0.0 | `010020901D47E000` | Played |
+| [Senren \* Banka](dm/games/01005F80166FA000/README.md) | `v327680` | `01005F80166FA000` | Opening tested on Qualcomm and Turnip |
+| [Summer Pockets REFLECTION BLUE](dm/games/0100273013ECA000/README.md) (Japanese release) | 1.0.1 | `0100273013ECA000` | Experimental, pending a play test |
+| [TSUKIHIME -A piece of blue glass moon-](dm/games/010057A01E4D4000/README.md) (international release) | 1.0.2 | `010057A01E4D4000` | English prologue tested on Qualcomm and Turnip |
+
 ## Supported games
+
+This table follows the upstream Peanuts Native release.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
