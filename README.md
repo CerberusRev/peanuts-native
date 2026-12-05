@@ -244,7 +244,7 @@ What Peanuts Native has beyond running a game, and who made it. Everyone's work 
 |---|---|---|---|
 | .pchtxt patches | Applied as they are, no PC and no IPS, and Ryujinx zips install as they are packed. | [davdxpx](https://github.com/davdxpx) | #1092 |
 | A mod's own shaders | Models and effects a mod brings draw completely, its shaders are translated once. | [davdxpx](https://github.com/davdxpx) | #1147 |
-| amiibo | A stand of the host's own with no keys, the amiibo area of a game's page with import, and the card, tab and show while a game looks for one. | [davdxpx](https://github.com/davdxpx) | #711 to #713, #1329 |
+| amiibo | A stand of the host's own with no keys, the amiibo area of a game's page with import, and the card and tab while a game looks for one. | [davdxpx](https://github.com/davdxpx) | #711 to #713, #1329 |
 | App updates | A page with the whole notes, a download that goes on where it stopped, every failure in words, and a Changelog in Settings. Hotfix versions and a Beta channel: the update page marks a beta, and the switch works at once. | [davdxpx](https://github.com/davdxpx) | #1344, #1345, #1481, #1502 |
 | Build from the game page | Base, update and DLC as cards, the Builds page that follows every build, a percent that follows the time, Only while charging and Overnight. | [davdxpx](https://github.com/davdxpx) | #1037, #1039, #1131 |
 | Build kit versions | Every game's build kit says what each of its versions brought and who made it. | [davdxpx](https://github.com/davdxpx) | #1347 |
@@ -418,7 +418,7 @@ Everyone who brought code, games and tools to Peanuts Native, with what they mad
 - **Brought to Peanuts Native:** Tomodachi Life: Living the Dream
 - **Peanuts Local:** Local wireless play on the same Wi-Fi: the co-op module, the host's side, player IDs, rooms to host and join, the Players tab with Remove, and the guide. Big packets go over the room's own link, and every player runs on the host's clock, so phones with different screens stay in step. (#1221 to #1226, #1483, #1505)
 - **CTGP Deluxe in Mario Kart 8 Deluxe:** Converts the original download on the device: all 64 tracks, 16 extra cups beside the game's own, title screen, speedometer, second music, song titles, records and trophies of their own. Add again and a picked atmosphere folder never make a second copy. (#1135, #1256, #1489, #1493)
-- **amiibo:** A stand of the host's own with no keys, the amiibo area of a game's page with import, and the card, tab and show while a game looks for one. (#711 to #713, #1329)
+- **amiibo:** A stand of the host's own with no keys, the amiibo area of a game's page with import, and the card and tab while a game looks for one. (#711 to #713, #1329)
 - **Home:** Five views, the phone dock, filter tabs only where there are games, Continue and New, the jump by letter, the tablet split, the pad's own buttons, and long libraries that stay quick. (#897, #1115)
 - **Themes and pictures:** Ten themes beside Classic over both screens, and a cover and banner of your own for every game. (#1095, #1107)
 - **Incremental builds:** Each stage of a phone build keeps what an earlier build made, by its exact inputs, checks a sample byte for byte and makes again only what changed, with a full check later while the phone charges. An Import again of Animal Crossing: New Horizons went from 7 min 31 s to 1 min 2 s on an AYN Thor. (#150)

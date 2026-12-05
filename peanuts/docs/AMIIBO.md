@@ -50,22 +50,15 @@ game's data leaves the others'.
 - `files/amiibo/games.txt`: games seen initializing nfp while amiibo was on for them, so their page shows the amiibo area though AmiiboAPI does not
   list them.
 
-- `cacheDir/amiibo/<ID>.png`: pictures, downloaded from AmiiboAPI's images on GitHub (raw.githubusercontent.com) only when a page shows the amiibo,
-  and kept; only once the player has turned them on (Settings › Users › amiibo pictures, off by default) and while amiibo is on, in Settings or for a
-  game (`AmiiboSwitch.picturesOn`). Otherwise, or offline, each amiibo shows as Peanuts' own card and nothing is downloaded. A download that gets no
-  answer at all (offline, a captive network) pauses every download for five minutes (`cacheDir/amiibo/.offline`), so a page's other pictures do not
-  each wait their own timeout.
-
 An imported `.bin` gives its ID (plain at 0x54) and its UID (the first pages). Everything else in a dump is encrypted and is not read: the game data a
 figure carries from a console stays on the figure, and Peanuts keeps its own. No keys of any kind are asked for, read or shipped.
 
 ## The game page
 
 A game that uses amiibo has an amiibo tile (after Controls). Its area starts with the game's amiibo switch (the same as in its Game options; the tile says
-"Off for this game" while it is off), then shows the player's own amiibo that fit the game, then every amiibo that fits it, each with its picture once the
-player has turned the pictures on (Settings › Users › amiibo pictures, off by default) and as Peanuts' own card until then,
-searches all of them, and imports .bin files, folders and ZIP packs. An amiibo's page says what it does in this game and whether the game keeps data on
-it, and resets that game's data (Reset game data) or removes the amiibo from the player's own.
+"Off for this game" while it is off), then shows the player's own compatible amiibo followed by every other compatible entry. Each card shows the amiibo's
+name and the app's stand icon. The area supports search and imports .bin files, folders and ZIP packs. An amiibo's page shows what it does in this game,
+whether the game keeps data on it, and the options to reset that game's data or remove the amiibo from the player's collection.
 
 ## In game
 
@@ -75,11 +68,8 @@ reads the stand only while the game has its amiibo library open: a thread sleeps
 starts. After the game has looked for 0.4 s,
 once per search, a card slides in over the game (Suggest, the default): one of the player's own that fits, or the last placed in this game, with A Place
 and B Not now; a short row of several; or Choose an amiibo, which opens the tab. B closes the card and the game goes on looking. "When a game looks for an
-amiibo" in the tab also offers Only light up this tab and Place my last one at once. A placed amiibo comes with a short show (about
-2.3 s: the peanut cracks on the stand and the amiibo's picture, or Peanuts' own card offline, rises out of it, then stands with the line "On the stand" and its name for a good
-second; no title beside amiibo; any button skips it), and the game gets the tag when the peanut cracks. With the pictures off there is no show, and the game gets the
-tag at once. Placed from the tab
-while the game does not look, it is ready for the next search.
+amiibo" in the tab also offers Only light up this tab and Place my last one at once. The game gets a placed tag immediately while it is searching. Place a
+tag from the tab between searches to queue it for the next one.
 
 ## Control
 

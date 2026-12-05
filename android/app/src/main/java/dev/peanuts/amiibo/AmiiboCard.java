@@ -1,7 +1,6 @@
 package dev.peanuts.amiibo;
 
 import android.app.Activity;
-import android.graphics.Bitmap;
 import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -40,7 +39,6 @@ final class AmiiboCard extends FrameLayout {
     private TextView name, sub;
     private int at;
     private boolean leaving;
-    final java.util.Map<String, Bitmap> pictures = new java.util.HashMap<>();
 
     AmiiboCard(Activity a, List<AmiiboStore.Own> own, AmiiboDb db, String titleId, int fits, boolean keys, Act act) {
         super(a);
@@ -67,7 +65,7 @@ final class AmiiboCard extends FrameLayout {
         if (own.size() > 1) { row(w); return; }
         LinearLayout line = new LinearLayout(a);
         line.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout tile = tile(own.isEmpty() ? null : own.get(0), 104, false);
+        FrameLayout tile = tile(104, false);
         line.addView(tile);
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -95,7 +93,7 @@ final class AmiiboCard extends FrameLayout {
         row.setGravity(Gravity.CENTER_VERTICAL);
         int n = Math.min(own.size(), 5);
         for (int i = 0; i < n; i++) {
-            FrameLayout t = tile(own.get(i), 62, true);
+            FrameLayout t = tile(62, true);
             int k = i;
             t.setOnClickListener(v -> { if (k == at) act.place(own.get(at)); else select(k); });
             t.setFocusable(false);
@@ -195,8 +193,8 @@ final class AmiiboCard extends FrameLayout {
         return p;
     }
 
-    /** A square tile with the amiibo's picture (Peanuts' own card until it comes, or for none) */
-    private FrameLayout tile(AmiiboStore.Own o, int sizeDp, boolean small) {
+    /** A square amiibo tile with the app's stand icon. */
+    private FrameLayout tile(int sizeDp, boolean small) {
         FrameLayout f = new FrameLayout(a);
         f.setBackground(Look.round(Look.ROW, Look.dp(a, small ? 12 : 14)));
         f.setOutlineProvider(new ViewOutlineProvider() {
@@ -211,15 +209,6 @@ final class AmiiboCard extends FrameLayout {
         if (stand != null) img.setImageDrawable(new android.graphics.drawable.InsetDrawable(stand, Look.dp(a, small ? 10 : 18)));
         f.addView(img, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (!small) f.setLayoutParams(new LinearLayout.LayoutParams(Look.dp(a, sizeDp), Look.dp(a, sizeDp)));
-        if (o != null) {
-            String id = o.id;
-            img.setTag(id);
-            AmiiboPictures.load(a, id, Look.dp(a, 200), b -> {
-                if (b == null || !id.equals(img.getTag())) return;
-                pictures.put(id, b);
-                img.setImageBitmap(b);
-            });
-        }
         return f;
     }
 

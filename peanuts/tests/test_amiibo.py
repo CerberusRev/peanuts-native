@@ -14,29 +14,6 @@ PKG = APP / 'main/java/dev/peanuts/amiibo'
 TABLE = APP / 'peanuts/res/raw/amiibo_db.tsv'
 CORE = [PKG / 'AmiiboDb.java', PKG / 'AmiiboBin.java', PKG / 'AmiiboImport.java', PKG / 'AmiiboStore.java', PKG / 'AmiiboTag.java']
 TEST = APP / 'jvmtest/java/dev/peanuts/amiibo/AmiiboJvmTest.java'
-PICTURES_TEST = APP / 'jvmtest/java/dev/peanuts/amiibo/AmiiboPicturesJvmTest.java'
-# Stand-ins for the Android classes AmiiboPictures and AmiiboSwitch use, and for AmiiboStand (the rest of the app); only what they call
-STUBS = {
-    'android/content/Context.java': 'package android.content;\npublic class Context {\n  public static final int MODE_MULTI_PROCESS = 4;\n'
-                                    '  public SharedPreferences getSharedPreferences(String n, int m) { return null; }\n'
-                                    '  public java.io.File getCacheDir() { return null; }\n  public Context getApplicationContext() { return this; }\n}\n',
-    'android/content/SharedPreferences.java': 'package android.content;\npublic interface SharedPreferences {\n  boolean getBoolean(String k, boolean d);\n'
-                                              '  boolean contains(String k);\n  java.util.Map<String, ?> getAll();\n  Editor edit();\n'
-                                              '  interface Editor { Editor putBoolean(String k, boolean v); void apply(); }\n}\n',
-    'android/graphics/Bitmap.java': 'package android.graphics;\npublic class Bitmap {\n  public int getByteCount() { return 0; }\n}\n',
-    'android/graphics/BitmapFactory.java': 'package android.graphics;\npublic class BitmapFactory {\n'
-                                           '  public static class Options { public boolean inJustDecodeBounds; public int outHeight, outWidth, inSampleSize; }\n'
-                                           '  public static Bitmap decodeFile(String p, Options o) { return null; }\n}\n',
-    'android/os/Handler.java': 'package android.os;\npublic class Handler {\n  public Handler(Looper l) {}\n'
-                               '  public boolean post(Runnable r) { r.run(); return true; }\n}\n',
-    'android/os/Looper.java': 'package android.os;\npublic class Looper {\n  public static Looper getMainLooper() { return null; }\n}\n',
-    'android/util/Log.java': 'package android.util;\npublic class Log {\n  public static int w(String t, String m, Throwable e) { return 0; }\n}\n',
-    'android/util/LruCache.java': 'package android.util;\npublic class LruCache<K, V> {\n  public LruCache(int max) {}\n'
-                                  '  protected int sizeOf(K k, V v) { return 1; }\n  public final V get(K k) { return null; }\n'
-                                  '  public final V put(K k, V v) { return null; }\n}\n',
-    'dev/peanuts/amiibo/AmiiboStand.java': 'package dev.peanuts.amiibo;\nfinal class AmiiboStand {\n  static final String TAG = "peanuts";\n'
-                                           '  static boolean usesAmiibo(android.content.Context c, String t) { return false; }\n}\n',
-}
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'needs a JDK')
@@ -51,24 +28,6 @@ class Jvm(unittest.TestCase):
             r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.amiibo.AmiiboJvmTest', str(TABLE), str(d / 'work')],
                                capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertEqual(r.stdout.strip(), 'ok')
-
-    def test_pictures_strictly_opt_in(self):
-        """AmiiboPicturesJvmTest: no connection and no cache folder while the pictures or amiibo are off (every http and https connection is counted);
-        with both on, one try at AmiiboAPI's image on GitHub, then no try for five minutes after it got no answer; two sizes of one amiibo at once
-        make one download"""
-        with tempfile.TemporaryDirectory() as t:
-            d = Path(t)
-            for rel, text in STUBS.items():
-                f = d / 'stub' / rel
-                f.parent.mkdir(parents=True, exist_ok=True)
-                f.write_text(text, encoding='utf-8')
-            src = [PKG / 'AmiiboPictures.java', PKG / 'AmiiboSwitch.java', *CORE, PICTURES_TEST, *(d / 'stub').rglob('*.java')]
-            r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, src)], capture_output=True, text=True)
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.amiibo.AmiiboPicturesJvmTest'], capture_output=True, text=True,
-                               encoding='utf-8', timeout=120)
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
 
@@ -99,29 +58,13 @@ class Table(unittest.TestCase):
         bins = [f for f in tracked if f.endswith('.bin') and 'amiibo' in f.lower()]
         self.assertEqual(bins, [], 'no amiibo dump in the repository')
 
-    def test_pictures_only_when_turned_on(self):
-        """igawa6's review of #711: a new outside host is the player's choice. Only AmiiboPictures reaches out, and only with the pictures turned on
-        (off by default); off, it answers at once with none (Peanuts' own card) and reads no cache"""
-        for p in sorted(PKG.glob('*.java')) + sorted((APP / 'main/java/dev/peanuts/ui').glob('Amiibo*.java')):
-            if p.name == 'AmiiboPictures.java':
-                continue
+    def test_amiibo_cards_are_local(self):
+        for p in PKG.glob('*.java'):
             text = p.read_text(encoding='utf-8')
             for word in ('http://', 'https://', 'HttpURLConnection', 'java.net.URL', 'openConnection'):
-                self.assertNotIn(word, text, f'{p.name} reaches out ({word})')
-        pictures = (PKG / 'AmiiboPictures.java').read_text(encoding='utf-8')
-        load = pictures[pictures.index('public static void load('):]
-        self.assertTrue(load.split('\n')[1].strip().startswith('if (!AmiiboSwitch.picturesOn(c)) { done.accept(null); return; }'), 'the first thing load does')
-        switch = (PKG / 'AmiiboSwitch.java').read_text(encoding='utf-8')
-        self.assertIn('getBoolean(PICTURES, false)', switch, 'off by default')
-        on = switch[switch.index('public static boolean picturesOn(Context c) {'):]
-        on = on[:on.index('\n    }\n')]
-        self.assertIn('if (!p.getBoolean(PICTURES, false)) return false;', on, 'the pictures turned on')
-        self.assertIn('if (p.getBoolean(ALL, false)) return true;', on, 'amiibo on in Settings')
-        self.assertIn('e.getKey().startsWith("t.") && Boolean.TRUE.equals(e.getValue())', on, 'or for a game')
-        self.assertEqual(pictures.count('openConnection'), 1, 'one place reaches out')
-        notice = (REPO / 'android/NOTICE.md').read_text(encoding='utf-8')
-        line = next(l for l in notice.splitlines() if 'AmiiboAPI' in l)
-        self.assertIn('once the player has turned the pictures on', line)
+                self.assertNotIn(word, text, f'{p.name} uses a network address or client')
+        for name in ('AmiiboPage.java', 'AmiiboTab.java', 'AmiiboCard.java'):
+            self.assertIn('setImageDrawable(', (PKG / name).read_text(encoding='utf-8'))
 
     def test_names_keep_the_ui_rules(self):
         db = PKG / 'AmiiboDb.java'
@@ -162,27 +105,17 @@ class Page(unittest.TestCase):
         self.assertIn('AmiiboSwitch.game(a, titleId, now)', page)
         self.assertIn('if (!AmiiboSwitch.on(c, titleId)) return "Off for this game";', page)
 
-    def test_pictures_row(self):
-        """Settings › Users › amiibo pictures: off by default (AmiiboSwitch.pictures), the row names the host"""
+    def test_amiibo_setting_has_no_picture_switch(self):
         ui = APP / 'main/java/dev/peanuts/ui'
-        lib = (ui / 'LibrarySettings.java').read_text(encoding='utf-8')
-        row = lib[lib.index('new PUi.Setting(a, "", "amiibo pictures", null)'):]
-        row = row[:row.index('card.addView(pics.view);')]
-        self.assertIn('raw.githubusercontent.com', row, 'the host is named')
-        self.assertIn('"Turning this on downloads each amiibo\'s picture from AmiiboAPI on GitHub', row, 'the row says what turning it on does')
-        self.assertIn('Off: Peanuts\' own card, nothing downloaded.', row)
-        self.assertIn('dev.peanuts.amiibo.AmiiboSwitch.pictures(a, on)', row)
-        self.assertIn('new Group("amiibo", r("amiibo", "amiibo"), r("amiibo pictures", "amiibo"))', (ui / 'SettingsSections.java').read_text(encoding='utf-8'))
-        self.assertIn('put(m, "amiibo pictures",', (ui / 'SettingsHelp.java').read_text(encoding='utf-8'))
-
-    def test_pictures_only_on_demand(self):
-        """Pictures are fetched when a page shows an amiibo (AmiiboPictures.load from the page), never at start or in the background"""
-        uses = [p.name for p in (APP / 'main').rglob('*.java') if 'AmiiboPictures.load(' in p.read_text(encoding='utf-8') and p.name != 'AmiiboPictures.java']
-        self.assertTrue(set(uses) <= {'AmiiboPage.java', 'AmiiboTab.java', 'AmiiboCard.java', 'AmiiboWatch.java'}, uses)
+        for name in ('LibrarySettings.java', 'SettingsSections.java', 'SettingsHelp.java'):
+            text = (ui / name).read_text(encoding='utf-8')
+            self.assertNotIn('"amiibo pictures"', text)
+        self.assertIn('new Group("amiibo", r("amiibo", "amiibo"))',
+                      (ui / 'SettingsSections.java').read_text(encoding='utf-8'))
 
 
 class InGame(unittest.TestCase):
-    """The quick menu's amiibo tab, the card over the game and the show (Part C)"""
+    """The quick menu's amiibo tab, the card over the game (Part C)"""
     LAUNCHER = APP / 'main/java/dev/nxnative/android'
 
     def test_tab_wiring(self):
@@ -203,7 +136,7 @@ class InGame(unittest.TestCase):
     def test_watch_wiring(self):
         panel = (self.LAUNCHER / 'InGamePanel.java').read_text(encoding='utf-8')
         self.assertIn('dev.peanuts.amiibo.AmiiboWatch.attach(a, root,', panel)
-        self.assertEqual(panel.count('dev.peanuts.amiibo.AmiiboWatch.key(e)'), 2, 'the card and the show have the controller (backKey, menuKey)')
+        self.assertEqual(panel.count('dev.peanuts.amiibo.AmiiboWatch.key(e)'), 2, 'the card has the controller (backKey, menuKey)')
 
     def test_watch_only_while_the_game_has_amiibo_open(self):
         """igawa6's review of #713: games without amiibo pay nothing. Off for the game: nothing starts. On: the stand is read only while nfp is open"""
@@ -230,25 +163,17 @@ class InGame(unittest.TestCase):
         prefs = (APP / 'main/java/dev/peanuts/PeanutsPrefs.java').read_text(encoding='utf-8')
         self.assertIn('panel(c).getInt("amiibo_when", AMIIBO_SUGGEST)', prefs, 'Suggest by default')
 
-    def test_show(self):
-        show = (APP / 'main/java/dev/peanuts/ui/AmiiboShow.java').read_text(encoding='utf-8')
-        self.assertIn('END = 2300', show, 'about 2.3 s: the amiibo stands with its name for a good second')
-        self.assertIn('float left = cx - baseX * pw, top = bottom - baseY * ph;', show, 'its base on the ring\'s centre')
-        self.assertIn('PeanutArt', show, 'the About peanut')
-        self.assertIn('Haptics.Word.HEAVY', show, 'one firm tick')
-        self.assertIn('c.drawText("ON THE STAND",', show, 'the line says what happened')
-        self.assertIn('c.drawText(name,', show, 'the amiibo\'s name')
-        self.assertIn('public void skip()', show, 'any button skips it')
+    def test_tag_placement(self):
         watch = (PKG / 'AmiiboWatch.java').read_text(encoding='utf-8')
-        body = watch.split('private static void showFor(AmiiboStore.Own o, Runnable atCrack, Bitmap known) {', 1)[1]
-        lines = [l.strip() for l in body.splitlines() if l.strip()]
-        self.assertTrue(lines[2].startswith('if (!AmiiboSwitch.picturesOn(a)) { if (atCrack != null) atCrack.run(); return; }'),
-                        'with the pictures off there is no show: the tag at once, before AmiiboShow.play')
-        self.assertIn('SHOW_IO.execute(', body, "the show's picture on its own thread, not behind the tab's queue in AmiiboPictures")
+        place = watch.split('public static void place(AmiiboStore.Own o) {', 1)[1].split('public static boolean placeAhead', 1)[0]
+        self.assertLess(place.index('hideCard();'), place.index('AmiiboStand.place(a, o, titleId);'))
+        ahead = watch.split('public static boolean placeAhead', 1)[1].split('public static AmiiboStore.Own ownCopy', 1)[0]
+        self.assertIn('int r = AmiiboStand.place(a, o, titleId);', ahead)
+        self.assertIn('return r > 0;', ahead)
 
     def test_no_title_beside_amiibo(self):
         """igawa6's review of #713: no "Peanuts Native × amiibo", nothing that reads like a joint product"""
-        for p in [APP / 'main/java/dev/peanuts/ui/AmiiboShow.java', *PKG.glob('*.java'), REPO / 'peanuts/docs/AMIIBO.md']:
+        for p in [*PKG.glob('*.java'), REPO / 'peanuts/docs/AMIIBO.md']:
             text = p.read_text(encoding='utf-8')
             for bad in ('× amiibo', '× AMIIBO', '\\u00d7'):
                 self.assertNotIn(bad, text, p.name)

@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
 import android.graphics.Outline;
 import android.net.Uri;
 import android.text.Editable;
@@ -38,10 +37,9 @@ import dev.peanuts.ui.PUi;
 /**
  * The game page's amiibo area (dev.peanuts.ui.GamePage, GameAreas.AMIIBO): the game's amiibo switch first (AmiiboSwitch: amiibo is on only where the
  * player turns it on), then the player's own amiibo that fit the game, then every amiibo that fits it (AmiiboAPI's table), as square cards with their
- * names; a search over all of them; Import of .bin files, folders and ZIP packs. An amiibo opens its own page in the area: its picture, name, series and
- * type, what it does in this game, the game's data on it with Reset game data, and the other games that use it. Pictures load as the area opens
- * (AmiiboPictures), once the player has turned them on (Settings › Users › amiibo pictures, off by default); Peanuts' own card stands in until then, offline
- * and for one that is not there. B goes from an amiibo's page back to the pictures (GamePage.onBack asks {@link #back}).
+ * names and the app's stand icon; a search over all of them; Import of .bin files, folders and ZIP packs. An amiibo opens its own page in the area with
+ * its name, series and type, what it does in this game, the game's data on it with Reset game data, and the other games that use it.
+ * B goes from an amiibo's page back to the cards (GamePage.onBack asks {@link #back}).
  */
 public final class AmiiboPage {
     private AmiiboPage() {}
@@ -62,14 +60,14 @@ public final class AmiiboPage {
         return (mine > 0 ? mine + " of yours fit, " : "") + fit.size() + " in all";
     }
 
-    /** The area into its body; wide: the Thor's or a tablet's page (six pictures a row), else three */
+    /** Six cards per row in a wide layout, three otherwise. */
     public static void area(Activity a, LinearLayout into, String titleId, String game, boolean wide) {
         if (!titleId.equals(AmiiboPage.titleId)) { query = ""; detail = null; }
         owner = a; body = into; AmiiboPage.titleId = titleId; AmiiboPage.game = game; AmiiboPage.wide = wide;
         build();
     }
 
-    /** GamePage.onBack: from an amiibo's page, or a search, back to the pictures; true when it went back */
+    /** GamePage.onBack: return from an amiibo's page or a search to the cards. */
     public static boolean back() {
         if (body == null || !body.isAttachedToWindow()) return false;
         if (detail != null) { detail = null; build(); return true; }
@@ -126,8 +124,7 @@ public final class AmiiboPage {
             PUi.add(body, PUi.small(a, "AmiiboAPI lists no amiibo for this game. It looked for one, so any of yours can be placed."), 14)
                     .setPadding(PUi.dp(a, 4), 0, PUi.dp(a, 4), 0);
         }
-        PUi.add(body, PUi.small(a, (AmiiboSwitch.picturesOn(a) ? "Pictures and names come from AmiiboAPI."
-                : "Names come from AmiiboAPI's list in the app. Its pictures show once you turn them on in Settings › Users › amiibo pictures.")
+        PUi.add(body, PUi.small(a, "Names come from AmiiboAPI's list in the app."
                 + " Each game keeps its own data on an amiibo; nothing is written to a figure."), 18)
                 .setPadding(PUi.dp(a, 4), 0, PUi.dp(a, 4), 0);
     }
@@ -193,7 +190,7 @@ public final class AmiiboPage {
         if (f instanceof EditText) { f.requestFocus(); ((EditText) f).setSelection(Math.min(at, ((EditText) f).length())); }
     }
 
-    // ---- the pictures ----
+    // ---- the cards ----
 
     static final class Item {
         final AmiiboDb.Amiibo a; final AmiiboStore.Own own;
@@ -211,7 +208,7 @@ public final class AmiiboPage {
             if (i % cols != 0) lp.setMarginStart(PUi.dp(a, 10));
             row.addView(cell, lp);
         }
-        if (row != null) for (int k = items.size() % cols; k != 0 && k < cols; k++) {   // the last row's empty places keep the pictures' size
+        if (row != null) for (int k = items.size() % cols; k != 0 && k < cols; k++) {   // The empty cells keep the last row's cards the same size.
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1);
             lp.setMarginStart(PUi.dp(a, 10));
             row.addView(new View(a), lp);
@@ -229,7 +226,7 @@ public final class AmiiboPage {
         card.setClickable(true);
         card.setContentDescription(x.title() + (key != null ? ", yours" : ""));
         card.setOnClickListener(Feel.row(v -> open.run()));
-        picture(a, card, x.id, PUi.dp(a, 150));
+        cardIcon(a, card);
         col.addView(card, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView name = PUi.text(a, x.title(), 13, R.color.bn_text_2, 500);
         name.setSingleLine(true);
@@ -240,8 +237,8 @@ public final class AmiiboPage {
         return col;
     }
 
-    /** The picture of an amiibo into a card: Peanuts' own card (the stand icon) at once, the picture when it has come (none while the pictures are off) */
-    static void picture(Context c, FrameLayout card, String id, int px) {
+    /** Add the app's stand icon to an amiibo card. */
+    private static void cardIcon(Context c, FrameLayout card) {
         ImageView img = new ImageView(c);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int pad = PUi.dp(c, 10);
@@ -250,8 +247,6 @@ public final class AmiiboPage {
         if (stand != null) img.setImageDrawable(new android.graphics.drawable.InsetDrawable(stand, PUi.dp(c, 18)));
         img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        img.setTag(id);
-        AmiiboPictures.load(c, id, px, b -> { if (b != null && id.equals(img.getTag())) { img.setImageBitmap(b); img.setAlpha(0f); img.animate().alpha(1f).setDuration(160).start(); } });
     }
 
     /** A view as tall as it is wide */
@@ -278,7 +273,7 @@ public final class AmiiboPage {
         top.setGravity(Gravity.TOP);
         Square pic = new Square(a);
         pic.setBackground(PUi.round(PUi.col(a, R.color.bn_card), PUi.dp(a, 22), PUi.col(a, R.color.bn_card_stroke), PUi.dp(a, 1)));
-        picture(a, pic, id, PUi.dp(a, 320));
+        cardIcon(a, pic);
         top.addView(pic, new LinearLayout.LayoutParams(PUi.dp(a, wide ? 180 : 130), ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout info = new LinearLayout(a);
         info.setOrientation(LinearLayout.VERTICAL);

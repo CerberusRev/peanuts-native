@@ -2,7 +2,6 @@ package dev.peanuts.amiibo;
 
 import android.app.Activity;
 import android.app.Application;
-import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -15,12 +14,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import dev.peanuts.Bridge;
 import dev.peanuts.PeanutsPrefs;
-import dev.peanuts.ui.AmiiboShow;
 
 /**
  * The game's amiibo stand watched from the game's screen (dev.nxnative.android.InGamePanel attaches it), only in a game the player turned amiibo on for
@@ -29,9 +25,8 @@ import dev.peanuts.ui.AmiiboShow;
  * igawa6's review of #713: games without amiibo pay nothing). While the game searches, the quick menu's amiibo tab lights up. When it has searched for 0.4 s,
  * once per search, it acts as the player set it (PeanutsPrefs.amiiboWhen): Suggest shows the card over the game (AmiiboCard), Only light up the tab does
  * nothing more, Place my last one at once places the amiibo last placed in this game (the card when there is none). The quick menu never opens unasked: only
- * the card's Choose opens it. While the card or the show is up they take the keys (InGamePanel.menuKey and backKey ask {@link #key}); B closes the card and
- * the game goes on searching. A placed amiibo comes with the show (dev.peanuts.ui.AmiiboShow), and the game gets the tag at its crack. With the pictures
- * off there is no show: nothing would rise out of the peanut but the stand's icon, so the game gets the tag at once, as under reduced motion.
+ * the card's Choose opens it. The card takes the keys (InGamePanel.menuKey and backKey ask {@link #key}); B closes the card and the game goes on searching.
+ * The game gets the tag as soon as the player places it.
  */
 public final class AmiiboWatch {
     private AmiiboWatch() {}
@@ -50,17 +45,14 @@ public final class AmiiboWatch {
     static final long TICK_MS = 150, CARD_AFTER_MS = 400;
     static final int WAIT_MS = 30000;   // the waiting thread's longest sleep in the host: it looks again whether the game's screen is still there
     private static final Handler UI = new Handler(Looper.getMainLooper());
-    private static final ExecutorService SHOW_IO = Executors.newSingleThreadExecutor();   // the show's picture: never behind a page's queue of pictures (the tab asks for every one that fits)
     private static Activity act;
     private static FrameLayout root;
     private static Host host;
     private static String titleId;
     private static AmiiboCard card;
-    private static AmiiboShow show;
     private static int handled = -1;
     private static boolean seen, lit, resumed, open;   // open: the game has its amiibo library open (the host's word); resumed: its screen is in front
     private static volatile Thread waiter;   // the waiting thread of the screen attached now; an older one ends at its next wake
-    private static String readyKey;   // placed in advance from the tab: the show plays when the game finds it
     private static AmiiboStand.Status last = AmiiboStand.parse("");
     private static final List<Runnable> listeners = new ArrayList<>();
     private static final Set<Integer> taken = new HashSet<>();
@@ -78,7 +70,7 @@ public final class AmiiboWatch {
         String id = a.getIntent().getStringExtra("title_id");
         if (!AmiiboSwitch.on(a, id)) { Log.i(TAG, "amiibo: off for this game; the stand is not watched"); return; }
         act = a; root = r; host = h; titleId = id;
-        handled = -1; seen = false; lit = false; open = false; card = null; show = null; readyKey = null; last = AmiiboStand.parse("");
+        handled = -1; seen = false; lit = false; open = false; card = null; last = AmiiboStand.parse("");
         a.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityResumed(Activity x) { if (x == act) { resumed = true; follow(); } }
             @Override public void onActivityPaused(Activity x) { if (x == act) { resumed = false; UI.removeCallbacks(tick); } }
@@ -133,16 +125,13 @@ public final class AmiiboWatch {
         if (a == null) return;
         AmiiboStand.Status s = AmiiboStand.now();
         boolean changed = s.state != last.state || s.search != last.search || !s.on.equals(last.on) || !s.ready.equals(last.ready);
-        AmiiboStand.Status was = last;
         last = s;
         if (s.lib && !seen) { seen = true; AmiiboStand.seen(a.getFilesDir(), titleId); }
         boolean on = s.searching();
         if (on != lit && host != null) { lit = on; host.lit(on); }
         if (changed) for (Runnable r : new ArrayList<>(listeners)) r.run();
-        // placed in advance: the show when the game takes it
-        if (readyKey != null && s.onStand() && s.on.equals(readyKey) && !was.on.equals(readyKey)) { String k = readyKey; readyKey = null; showFor(AmiiboStore.find(a.getFilesDir(), k), null); }
         if (card != null && !card.leaving() && (!on || host != null && host.menuOpen())) hideCard();   // the game stopped looking, or a menu opened
-        if (!on || s.search == handled || s.searchingMs < CARD_AFTER_MS || show != null) return;
+        if (!on || s.search == handled || s.searchingMs < CARD_AFTER_MS) return;
         handled = s.search;
         if (host != null && host.menuOpen()) return;   // the player is in a menu: the lit tab says it
         int when = PeanutsPrefs.amiiboWhen(a);
@@ -175,23 +164,21 @@ public final class AmiiboWatch {
         if (c != null) c.hide(null);
     }
 
-    /** One of the player's amiibo placed now: the show over the game, the tag at its crack (the card's A, the tab's pick while the game searches, Auto) */
+    /** Place an amiibo from the card, from the tab while searching, or through Auto. */
     public static void place(AmiiboStore.Own o) {
         Activity a = act;
         if (a == null || o == null) return;
-        Bitmap b = card != null ? card.pictures.get(o.id) : null;
         hideCard();
         if (host != null) host.closeMenus();
-        showFor(o, () -> AmiiboStand.place(a, o, titleId), b);   // the game stopped looking meanwhile: the host keeps it for its next search
+        AmiiboStand.place(a, o, titleId);   // The host queues the tag if the game stopped searching.
     }
 
-    /** From the tab while the game does not search: kept for its next search (the show plays when it takes it); true when the host took it */
+    /** Queue a tag from the tab for the next search. Returns true when the host accepts it. */
     public static boolean placeAhead(AmiiboStore.Own o) {
         Activity a = act;
         if (a == null || o == null) return false;
         int r = AmiiboStand.place(a, o, titleId);
-        if (r == 2) readyKey = o.key;
-        if (r == 1) { if (host != null) host.closeMenus(); showFor(o, null); }   // it was searching after all
+        if (r == 1 && host != null) host.closeMenus();   // The game started searching before the tag arrived.
         return r > 0;
     }
 
@@ -205,42 +192,15 @@ public final class AmiiboWatch {
         } catch (java.io.IOException e) { Log.w(TAG, "amiibo: cannot keep " + id, e); return null; }
     }
 
-    public static void takeOff() { readyKey = null; AmiiboStand.remove(); }
-
-    private static void showFor(AmiiboStore.Own o, Runnable atCrack) { showFor(o, atCrack, null); }
-
-    private static void showFor(AmiiboStore.Own o, Runnable atCrack, Bitmap known) {
-        Activity a = act;
-        if (a == null || root == null || o == null) { if (atCrack != null) atCrack.run(); return; }
-        if (!AmiiboSwitch.picturesOn(a)) { if (atCrack != null) atCrack.run(); return; }   // pictures off: no show, the tag at once (no picture to rise out of the peanut)
-        String name = AmiiboStand.db(a).get(o.id).title();
-        boolean[] started = {false};
-        java.util.function.Consumer<Bitmap> start = b -> {
-            if (started[0] || act == null || root == null) return;
-            started[0] = true;
-            if (show != null) show.skip();
-            show = AmiiboShow.play(root, b, name, () -> { if (atCrack != null) atCrack.run(); }, () -> show = null);
-        };
-        if (known != null) { start.accept(known); return; }
-        android.content.Context app = a.getApplicationContext();
-        int px = dev.peanuts.ingame.Look.dp(a, 380);
-        SHOW_IO.execute(() -> {   // on its own thread: the tab's pictures wait in AmiiboPictures' queue, and the show's would miss its half second behind them
-            Bitmap b = null;
-            try { b = AmiiboPictures.decode(AmiiboPictures.file(app, o.id), px); } catch (RuntimeException e) { Log.w(TAG, "amiibo picture " + o.id, e); }
-            Bitmap out = b;
-            UI.post(() -> start.accept(out));
-        });
-        UI.postDelayed(() -> start.accept(null), 500);   // offline or slow: the show without the picture (Peanuts' own card)
-    }
+    public static void takeOff() { AmiiboStand.remove(); }
 
     // ---- keys ----
 
-    /** InGamePanel.backKey and menuKey: the card's A, B, left and right, and any button that skips the show; true when taken (the release with its press) */
+    /** InGamePanel.backKey and menuKey: true when the card takes the controller press or its release. */
     public static boolean key(KeyEvent e) {
         int k = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (!down) return taken.remove(k);
-        if (show != null) { taken.add(k); if (e.getRepeatCount() == 0) show.skip(); return true; }
         AmiiboCard c = card;
         if (c == null || c.leaving() || host == null) return false;
         int[] ab = host.keys();

@@ -168,7 +168,7 @@ public final class AmiiboTab {
         else { title = "Pick one to have it ready"; line = "The game gets it the next time it looks"; }
         s.setBackground(Look.round(lit ? 0xFF2E2717 : Look.ROW, Look.dp(a, 14)));
         View pic;
-        if (o != null && !lit) pic = tile(a, o.id, 40, false);
+        if (o != null && !lit) pic = tile(a, 40, false);
         else {
             ImageView ic = new ImageView(a);
             Drawable d = Look.icon(a, "amiibo", lit ? Look.Ink.SELECTED : Look.Ink.REST);
@@ -245,7 +245,7 @@ public final class AmiiboTab {
             LinearLayout cell = new LinearLayout(a);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            FrameLayout t = tile(a, x.id, 0, true);
+            FrameLayout t = tile(a, 0, true);
             t.setFocusable(true);
             t.setClickable(true);
             t.setContentDescription(x.title() + (o != null ? ", yours" : ""));
@@ -279,8 +279,8 @@ public final class AmiiboTab {
 
     // ---- views in the panel's look ----
 
-    /** A square tile with the picture (Peanuts' own card until it comes); sizeDp 0: as wide as its cell */
-    private static FrameLayout tile(Activity a, String id, int sizeDp, boolean square) {
+    /** An amiibo tile with the stand icon. A size of 0 fills its cell. */
+    private static FrameLayout tile(Activity a, int sizeDp, boolean square) {
         FrameLayout f = square ? new Square(a) : new FrameLayout(a);
         f.setBackground(Look.round(Look.ROW, Look.dp(a, 12)));
         int pad = Look.dp(a, 6);
@@ -295,8 +295,6 @@ public final class AmiiboTab {
         Drawable stand = Look.icon(a, "amiibo", Look.Ink.REST);
         if (stand != null) img.setImageDrawable(new android.graphics.drawable.InsetDrawable(stand, Look.dp(a, sizeDp > 0 && sizeDp < 50 ? 4 : 12)));
         f.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        img.setTag(id);
-        AmiiboPictures.load(a, id, Look.dp(a, 120), b -> { if (b != null && id.equals(img.getTag())) img.setImageBitmap(b); });
         return f;
     }
 
