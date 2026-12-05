@@ -513,6 +513,16 @@ def nxAdvanced = tasks.register('nxAdvancedAssets', Sync) {
 android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/nxadvanced/assets'))
 tasks.named('preBuild') { dependsOn nxAdvanced }
 
+// Copy the canonical license texts and Android notices into the APK.
+def nxLicenseAssets = tasks.register('nxLicenseAssets', Sync) {
+    from(new File(repo, 'LICENSE')) { rename { 'GPL-3.0.txt' } }
+    from(new File(repo, 'LICENSES/MIT.txt'))
+    from(new File(repo, 'android/NOTICE.md')) { rename { 'ANDROID-NOTICE.md' } }
+    into layout.buildDirectory.dir('generated/nxlicenses/assets/licenses')
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/nxlicenses/assets'))
+tasks.named('preBuild') { dependsOn nxLicenseAssets }
+
 // The shared-font stand-in (GameFonts.java, dm/third_party/fonts): Noto Sans Regular, subset, with its licence, copied at every build into the APK's assets/fonts/
 def nxFontAssets = tasks.register('nxFontAssets', Sync) {
     from(new File(repo, 'dm/third_party/fonts')) { include 'NotoSans-Regular-subset.ttf', 'OFL.txt' }

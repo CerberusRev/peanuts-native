@@ -6,7 +6,7 @@
 
 <p align="center">
   <img alt="status" src="https://img.shields.io/badge/release-0.1.11-brightgreen">
-  <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
+  <img alt="Android license" src="https://img.shields.io/badge/Android%20license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%2013%2B-green">
 </p>
 
@@ -985,5 +985,6 @@ Everyone who brought code, games and tools to Peanuts Native, with what they mad
 
 ### License <!-- PEANUTS -->
 
-The project is licensed GPL-3.0-or-later. Bundled components keep their own licenses: see `android/NOTICE.md` and
-`dm/third_party/README.md`.
+The combined Android APK is distributed under GPL-3.0-or-later. Read the [GNU GPL version 3 text](../../LICENSE) and the [Android license notices](../../android/NOTICE.md).
+
+Upstream MIT-licensed code retains its [original MIT license and copyright notices](../../LICENSES/MIT.txt). Other bundled components retain the licenses in their source directories. [Third-party code and licenses](../../dm/third_party/README.md)

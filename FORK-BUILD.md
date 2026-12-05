@@ -2,7 +2,7 @@
 
 For version code 10001 with downloadable kits, see [FORK-REMOTE.md](FORK-REMOTE.md).
 
-The APK for `fork-v0.1.0` was built from Git tree `f1750308f254addff0530974dc503decb1b01acc`, based on fork commit `019e95a71c37014089e799519ba2f5247317962a`. The release tag includes the same build inputs, plus the fork README, contribution notes, and this build recipe. `FORK-PROFILES.txt` records the 162 profiles in the APK. The fork uses `dev.nxnative.android.peanutsfork` and bundled game profiles.
+This recipe describes the earlier bundled APK (version code 10000). It was built from Git tree `f1750308f254addff0530974dc503decb1b01acc`, based on fork commit `019e95a71c37014089e799519ba2f5247317962a`. `FORK-PROFILES.txt` records the 162 profiles in the APK. The fork uses `dev.nxnative.android.peanutsfork` and bundled game profiles.
 
 ## Build inputs
 
@@ -31,4 +31,4 @@ Set-Location .\android\app
 
 The output is `android/app/out/peanuts-native-0.1.0.apk`. On Linux use the `gradlew` script and the same Gradle options.
 
-The distributed Android APK is GPL-3.0-or-later. See [Android license notices](android/NOTICE.md) and the [GPL text](dm/gfx/vk_android/lsfg/COPYING).
+The distributed Android APK is GPL-3.0-or-later. See the [Android license notices](android/NOTICE.md), [GNU GPL version 3 text](LICENSE), and [upstream MIT notice](LICENSES/MIT.txt).
