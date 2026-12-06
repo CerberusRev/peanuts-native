@@ -75,6 +75,17 @@ HLE_FORCE("_ZN2nn5codec27FinalizeHardwareOpusDecoderEPNS0_23HardwareOpusDecoderT
     void (*f)(void *) = opus_fn("_ZN2nn5codec19FinalizeOpusDecoderEPNS0_15OpusDecoderTypeE");
     void *s = objmap_del(hw); if (s) { f(s); free(s); }
 }
+// The C++ Initialize wrapper passes its decoder at self + 8 to the C API. An intercepted Initialize owns state there,
+// while the SDK's C++ Finalize expects an initialized hardware object at that location.
+HLE_FORCE("_ZN2nn5codec19HardwareOpusDecoder8FinalizeEv", "finalize decoders initialized by the C API hook", void, h_codec_HwOpusFiniMethod, void *self) {
+    void *hw = (uint8_t *)self + 8;
+    if (objmap_get(hw)) {
+        h_codec_HwOpusFini(hw);
+        return;
+    }
+    void (*f)(void *) = opus_fn("_ZN2nn5codec19HardwareOpusDecoder8FinalizeEv");
+    f(self);
+}
 HLE_FORCE_BIG("_ZN2nn5codec32GetHardwareOpusDecoderSampleRateEPKNS0_23HardwareOpusDecoderTypeE", "hwopus service; software OpusDecoder", int, h_codec_HwOpusRate, const void *hw) {   // PEANUTS(upstream-candidate): on the big host stack (logging; The Witcher 3 calls it from a thread with a 4 KB stack)
     { popus *p = popus_of(hw); if (p) return p->rate; if (popus_on()) return 0; }   // PEANUTS: 0 for a decoder whose initialization failed
     int (*f)(const void *) = opus_fn("_ZN2nn5codec24GetOpusDecoderSampleRateEPKNS0_15OpusDecoderTypeE"); return f(opus_soft(hw));

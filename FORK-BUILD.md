@@ -1,8 +1,8 @@
-# Build Peanuts Native Fork 0.1.0
+# Build Peanuts Native Fork 0.1.1
 
 For version code 10001 with downloadable kits, see [FORK-REMOTE.md](FORK-REMOTE.md).
 
-This recipe describes the earlier bundled APK (version code 10000). It was built from Git tree `f1750308f254addff0530974dc503decb1b01acc`, based on fork commit `019e95a71c37014089e799519ba2f5247317962a`. `FORK-PROFILES.txt` records the 162 profiles in the APK. The fork uses `dev.nxnative.android.peanutsfork` and bundled game profiles.
+The full APK uses `dev.nxnative.android.peanutsfork`, version code 10002, and bundles the 164 profiles and game build kits in `FORK-PROFILES.txt`.
 
 ## Build inputs
 
@@ -18,6 +18,7 @@ $env:PYTHONUTF8 = '1'
 $env:PN_PREWARM_SEEDS = Join-Path $inputs 'seeds'
 $stage = Join-Path $inputs 'stage'
 $profiles = (Get-Content .\FORK-PROFILES.txt) -join ','
+$kitKey = (Resolve-Path .\peanuts\kits\fork-signing-key.pub).Path
 ```
 
 Set `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, and `NX_SIGN_PASS` in the build environment for your Android release key. Use the same key for each update to an existing installation. Run the following command to build the APK.
@@ -25,10 +26,12 @@ Set `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, and `NX_SIGN_PASS` in the build environmen
 ```powershell
 Set-Location .\android\app
 .\gradlew.bat --no-daemon apk -PnxApp=peanuts -PnxRelease=true -PnxAppId=peanutsfork `
-    '-PnxLabel=Peanuts Native Fork' -PnxVersion=0.1.0 -PnxVersionCode=10000 `
-    -PnxPackEngine=native -PnxKits=bundled "-PnxGames=$profiles" "-PnxPackStage=$stage"
+    '-PnxLabel=Peanuts Native Fork' -PnxVersion=0.1.1 -PnxVersionCode=10002 `
+    -PnxPackEngine=native -PnxGenericHost=true -PnxKits=bundled `
+    '-PnxKitsRepo=CerberusRev/peanuts-native' "-PnxKitsKey=$kitKey" `
+    "-PnxGames=$profiles" "-PnxPackStage=$stage"
 ```
 
-The output is `android/app/out/peanuts-native-0.1.0.apk`. On Linux use the `gradlew` script and the same Gradle options.
+The output is `android/app/out/peanuts-native-0.1.1.apk`. On Linux use the `gradlew` script and the same Gradle options.
 
 The distributed Android APK is GPL-3.0-or-later. See the [Android license notices](android/NOTICE.md), [GNU GPL version 3 text](LICENSE), and [upstream MIT notice](LICENSES/MIT.txt).

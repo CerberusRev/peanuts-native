@@ -332,6 +332,13 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
   - the two-argument `GetHardwareOpusDecoderWorkBufferSize` is hooked beside the three-argument one.
 - **Found on:** [Hyrule Warriors: Age of Calamity](../../dm/games/01002B00111A2000/README.md) (SDK 9.6: only the `HardwareOpusMultiStreamDecoder` class and the four-argument size); [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) (1.4.3, the single-stream C interface); [Big Brain Academy: Brain vs. Brain](../../dm/games/0100620012D6E000/README.md) (SDK 11.4.3, the two-argument size); [Unicorn Overlord](../../dm/games/010069401ADB8000/README.md) (SDK 16.2.4, the multi-stream C interface; one boot).
 
+### The C++ finalizer of a host-managed Opus decoder
+
+- **Symptom:** `CRASH sig=11 addr=0 pc=sdk+0x104d78` at the CHAOS;HEAD NOAH main menu. The address is in `nn::codec::HardwareOpusDecoder::Finalize` in SDK 13.3.7.
+- **Cause** — The SDK's C++ `Initialize` calls the C initializer with the decoder member at `self + 8`. The host's C hook keeps decoder state in `objmap`, while the SDK's C++ `Finalize` reads a hardware interface pointer from that member.
+- **Fix** — The C++ finalizer hook sends a tracked member through the existing C finalizer. The original SDK method still handles untracked objects.
+- **Found on** — [CHAOS;HEAD NOAH](../../dm/games/0100C17017CBC000/README.md) 1.0.3.
+
 ### SDK 21's hardware Opus decoder manager
 
 - **Symptom:** `game called nn::diag abort: Result 0xe15` under `nn::codec::GetHardwareOpusDecoderManagerWorkBufferSize` (`sdk+0x323180`), the game's sound setup.

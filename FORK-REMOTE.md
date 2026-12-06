@@ -1,6 +1,6 @@
 # Downloadable kit candidate for Peanuts Native Fork 0.1.0
 
-The candidate uses the same app ID as the bundled release, `dev.nxnative.android.peanutsfork`, with version code 10001. It builds the 162 profiles in `FORK-PROFILES.txt` and downloads missing kits for prepare from the fork's GitHub release named `kits`, once the player allows downloads. A matching kit ZIP can also be imported through **Use a kit file**.
+This recipe uses the source and 162-profile list at the `fork-v0.1.0` tag. The APK uses `dev.nxnative.android.peanutsfork`, version code 10001, and downloads missing kits for Prepare from the fork's GitHub release named `kits`, once the player allows downloads. A matching kit ZIP can also be imported through **Use a kit file**.
 
 Animal Crossing: New Horizons uses the standard 30 fps profile. This release removes the optional SpeedFix variant and its patch data.
 

@@ -86,6 +86,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Catherine: Full Body](0100BF00112C0000/README.md) | `0100BF00112C0000` | 1.0.1a | 8.2.1 | Atlus GFD (CRI middleware) | NVN |
 | [Celeste](01002B30028F6000/README.md) | `01002B30028F6000` | 1.4.1.1 | 15.3.2 | MonoGame (C# → C++ by BRUTE) | NVN |
 | [Chained Echoes](0100C510166F0000/README.md) | `0100C510166F0000` | v1310720 | 14.3.0 | Unity 2020.3.36f1 IL2CPP | NVN |
+| [CHAOS;HEAD NOAH](0100C17017CBC000/README.md) | `0100C17017CBC000` | 1.0.3 (Odin 2 Portal, Turnip) | 13.3.7 | MAGES. visual novel engine | NVN |
 | [CLANNAD](0100A3A00CC7E000/README.md) | `0100A3A00CC7E000` | 1.0.7 | 6.6.0 | Prototype visual novel engine | NVN |
 | [CLANNAD Side Stories](01007B501372C000/README.md) | `01007B501372C000` | 1.0.0 | 10.8.2 | Prototype visual novel engine | NVN |
 | [Crash Bandicoot N. Sane Trilogy](0100D1B006744000/README.md) | `0100D1B006744000` | 1.0.0 | 3.5.3 | Vicarious Visions' Alchemy engine (GLSLC), Havok, FMOD, Bink 2 | NVN <!-- PEANUTS: Peanuts-only profile --> |
@@ -102,6 +103,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Diablo III: Eternal Collection](01001B300B9BE000/README.md) | `01001B300B9BE000` | 2.7.7.92380 | 8.2.0 | Blizzard's engine, FMOD | NVN |
 | [Digimon Story Time Stranger](010062E01FE0C000/README.md) | `010062E01FE0C000` | 1.2.2 | 20.5.21 | Media.Vision's engine (MVGL archives), CRIWARE | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Digimon Story Cyber Sleuth: Complete Edition](010014E00DB56000/README.md) | `010014E00DB56000` | 1.0.3 | 6.4.0 | Media.Vision MVGL | OpenGL |
+| [Digimon Survive (Japanese release)](010002400B770000/README.md) | `010002400B770000` | 1.0.5 (Odin 2 Portal, Turnip) | 12.3.6 | Unity 2019.4.29f1 IL2CPP, FMOD | NVN |
 | [Dispatch](01008BA02525A000/README.md) | `01008BA02525A000` | 1.0.19657 | 20.5.15 | Unreal Engine 4 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Donkey Kong Bananza](040074A01BF12000/README.md) | `040074A01BF12000` | v458752 (Switch 2) | 20.5.19 (Ounce) | Nintendo EPD (sead / agl / gsys) | NVN2 |
 | [Donkey Kong Country Returns HD](01009D901BC56000/README.md) | `01009D901BC56000` | 1.1.0 | 18.3.5 | Unity 6000.0.28f1 IL2CPP | NVN |

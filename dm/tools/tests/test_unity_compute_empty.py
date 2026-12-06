@@ -33,10 +33,13 @@ def program(n):
     return struct.pack('<24i', *h) + bytes(ctl) + ss.CS_MAGIC + bytes(n - 4)
 
 
-def compute_file(kernels):
+def compute_file(kernels, direct3d_code=None):
     """A serialized file with one ComputeShader `Sky`: kernels = [(name, [code of each keyword variant])]"""
     ks = [{'name': name, 'variantMap': [(f'KW{i}', {'code': list(code), 'threadGroupSize': [8, 8, 1]}) for i, code in enumerate(codes)]} for name, codes in kernels]
     o = {'m_Name': 'Sky', 'variants': [{'targetRenderer': 22, 'kernels': ks, 'resourcesResolved': True}]}
+    if direct3d_code is not None:
+        kernel = {'name': 'WindowsKernel', 'variantMap': [('', {'code': list(direct3d_code), 'threadGroupSize': [8, 8, 1]})]}
+        o['variants'].insert(0, {'targetRenderer': 2, 'kernels': [kernel], 'resourcesResolved': True})
     out = bytearray(); write(unityfs.known_tree(unityfs.CLASS_COMPUTE_SHADER, HASH), o, out)
     return serialized_file([bytes(out)], unityfs.CLASS_COMPUTE_SHADER, HASH)
 
@@ -66,6 +69,10 @@ class EmptyKernel(unittest.TestCase):
 
     def test_code_that_is_there_and_wrong_still_stops(self):
         with self.assertRaises((SystemExit, struct.error)): run(compute_file([('A', [program(0x40)[:-8]])]))   # only a kernel with no code at all is left out
+
+    def test_direct3d_variant_leaves_the_switch_kernel_readable(self):
+        got, _ = run(compute_file([('SwitchKernel', [program(0x40)])], direct3d_code=b'DXBC' + bytes(92)))
+        self.assertEqual([(where, stage) for where, stage, _, _ in got], [('/Data/shader#Sky#SwitchKernel.0', 'cs')])
 
 
 if __name__ == '__main__':
