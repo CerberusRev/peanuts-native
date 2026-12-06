@@ -26,7 +26,7 @@ Set `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, and `NX_SIGN_PASS` in the build environmen
 ```powershell
 Set-Location .\android\app
 .\gradlew.bat --no-daemon apk -PnxApp=peanuts -PnxRelease=true -PnxAppId=peanutsfork `
-    '-PnxLabel=Peanuts Native Fork' -PnxVersion=0.1.1 -PnxVersionCode=10002 `
+    '-PnxLabel=Peanuts Native Fork' '-PnxVersion=0.1.1' '-PnxVersionCode=10002' `
     -PnxPackEngine=native -PnxGenericHost=true -PnxKits=bundled `
     '-PnxKitsRepo=CerberusRev/peanuts-native' "-PnxKitsKey=$kitKey" `
     "-PnxGames=$profiles" "-PnxPackStage=$stage"
