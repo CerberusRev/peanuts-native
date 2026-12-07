@@ -1,0 +1,39 @@
+# Game profile of Muv-Luv Remastered (Switch, update 1.1.12 = v131072).
+# Format: see dm/games/README.md
+# AGES Mk2 engine (smash / EGSL-to-SPIR-V), NintendoSDK nnSdk-16_2_6-Release (NVN API 55.15).
+# main embeds 470 SPIR-V shaders and renders directly through Android's Vulkan loader under native Guest Vulkan (DM_GUEST_VULKAN).
+# Only main, subsdk3 (NintendoSDK_movie), and sdk are loaded (stubs=0); subsdk0 (GLES/EGL), subsdk1 (GLSLC), subsdk2 (Switch Vulkan loader), and rtld are unused.
+
+# ---- Identity ----
+title_id	0100F3F01D6EE000
+program_id	0100F3F01D6EE000
+
+# ---- App ----
+name	Muv-Luv Remastered
+
+# ---- Versions ----
+# Display version 1.1.12 verified from update v131072 (0100F3F01D6EE800) control.nacp; module IDs are the 16-byte NSO build ID prefixes.
+build	v131072	1.1.12	main=e87396392ea8179a1732095388524f25	subsdk3=220d36873cbb6d5dc39a9a37127ea80d	sdk=a5cb2175cad2ca2afdd4c13577dbd079
+package	v131072
+shader_versions	v131072
+
+# ---- Graphics ----
+# PEANUTS: native Guest Vulkan pass-through (dm/gfx/vk_android/vka_guest.c, DM_GUEST_VULKAN): main embeds its own SPIR-V shaders and drives Android's Vulkan loader directly, so no NVN shader library or GLSLC capture is needed.
+guest_vulkan	e87396392ea8179a1732095388524f25
+
+# ---- Files ----
+# subsdk0 (GLES/EGL), subsdk1 (GLSLC), and subsdk2 (Switch Vulkan loader) are unused under Guest Vulkan and not loaded.
+modules	main subsdk3 sdk
+romfs_marker	obb/pack.bin
+
+# ---- Memory ----
+# Default app_pool (0xCD500000) failed in nninitStartup (SetHeapSize 0xC9400000 + modules 0x4800000 = 0xCDC00000 > 0xCD500000).
+# Raised app_pool to 0xD8000000 (3.375 GiB) with guest AS 0x108000000 and mem_used 0x4800000 (72 MiB for main + subsdk3 + sdk arena 0x4724000).
+mem_reserve	0x108000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xD8000000
+mem_used	0x4800000
+
+# ---- Shader split ----
+shader_note	Native Guest Vulkan (DM_GUEST_VULKAN); embeds 470 SPIR-V shaders in main, no NVN shader tables or GLSLC capture required.

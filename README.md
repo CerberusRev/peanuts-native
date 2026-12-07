@@ -30,7 +30,7 @@
 
 Peanuts Native Fork 0.1.0 supports 162 profiles with downloadable build kits, including new visual novels and fixes for startup crashes and high temperatures in Prototype engine games. See the release notes for tested game versions, downloads, and save migration instructions. [Fork releases](https://github.com/CerberusRev/peanuts-native/releases)
 
-The full 0.1.1 APK bundles all 164 profiles and their build kits, including CHAOS;HEAD NOAH and Digimon Survive. See the [build recipe](FORK-BUILD.md) and [APK profile list](FORK-PROFILES.txt).
+The full 0.1.1 APK bundles all 165 profiles and their build kits, including CHAOS;HEAD NOAH, Digimon Survive, and Muv-Luv Remastered. See the [build recipe](FORK-BUILD.md) and [APK profile list](FORK-PROFILES.txt).
 
 ## Contents <!-- PEANUTS -->
 
@@ -64,6 +64,7 @@ The fork includes the profiles below. Test status reflects what was checked on t
 | [TSUKIHIME -A piece of blue glass moon-](dm/games/010057A01E4D4000/README.md) (international release) | 1.0.2 | `010057A01E4D4000` | English prologue tested on Qualcomm and Turnip |
 | [CHAOS;HEAD NOAH](dm/games/0100C17017CBC000/README.md) | 1.0.3 | `0100C17017CBC000` | Menu crash retest passed on Turnip |
 | [Digimon Survive](dm/games/010002400B770000/README.md) (Japanese release) | 1.0.5 | `010002400B770000` | Played on Turnip |
+| [Muv-Luv Remastered](dm/games/0100F3F01D6EE000/README.md) | 1.1.12 | `0100F3F01D6EE000` | Played on Qualcomm and Turnip (native Guest Vulkan) |
 
 ## Supported games
 
