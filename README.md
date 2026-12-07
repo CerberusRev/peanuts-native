@@ -30,7 +30,7 @@
 
 Peanuts Native Fork 0.1.0 supports 162 profiles with downloadable build kits, including new visual novels and fixes for startup crashes and high temperatures in Prototype engine games. See the release notes for tested game versions, downloads, and save migration instructions. [Fork releases](https://github.com/CerberusRev/peanuts-native/releases)
 
-The full 0.1.1 APK bundles all 165 profiles and their build kits, including CHAOS;HEAD NOAH, Digimon Survive, and Muv-Luv Remastered. See the [build recipe](FORK-BUILD.md) and [APK profile list](FORK-PROFILES.txt).
+The full 0.1.2 APK bundles all 168 profiles and their build kits, including CHAOS;HEAD NOAH, Digimon Survive, Muv-Luv Remastered, CHAOS;CHILD, Fate/stay night REMASTERED, and ATRI -My Dear Moments- (with Android EGL/OpenGL window presentation). See the [build recipe](FORK-BUILD.md) and [APK profile list](FORK-PROFILES.txt).
 
 ## Contents <!-- PEANUTS -->
 
@@ -65,6 +65,9 @@ The fork includes the profiles below. Test status reflects what was checked on t
 | [CHAOS;HEAD NOAH](dm/games/0100C17017CBC000/README.md) | 1.0.3 | `0100C17017CBC000` | Menu crash retest passed on Turnip |
 | [Digimon Survive](dm/games/010002400B770000/README.md) (Japanese release) | 1.0.5 | `010002400B770000` | Played on Turnip |
 | [Muv-Luv Remastered](dm/games/0100F3F01D6EE000/README.md) | 1.1.12 | `0100F3F01D6EE000` | Played on Qualcomm and Turnip (native Guest Vulkan) |
+| [CHAOS;CHILD](dm/games/0100837017CBA000/README.md) | 1.0.1 | `0100837017CBA000` | Built on-device; title screen verified on Turnip (59 fps) |
+| [Fate/stay night REMASTERED](dm/games/010023301E41C000/README.md) | 1.4.2 b391 | `010023301E41C000` | Built on-device; English prologue played (Android EGL/OpenGL, 60 fps) |
+| [ATRI -My Dear Moments-](dm/games/0100215015C20000/README.md) | 1.0.1 | `0100215015C20000` | Built on-device; intro video, title screen, and start verified (Android EGL/OpenGL, 60 fps) |
 
 ## Supported games
 

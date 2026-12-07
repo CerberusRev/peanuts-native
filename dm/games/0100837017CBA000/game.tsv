@@ -1,0 +1,34 @@
+# CHAOS;CHILD, Switch update 1.0.1 (v65536), Nintendo SDK 13.3.7.
+
+# ---- Identity ----
+title_id	0100837017CBA000
+program_id	0100837017CBA000
+
+# ---- App ----
+name	CHAOS;CHILD
+ipa	ChaosChild.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v65536	1.0.1	main=aa392d1d5884c2818b170d5ff666a02b	subsdk0=c366dfa35272b8ac489629858902568b	subsdk1=525feff80957be306b46b74636256582	sdk=9c73fb73f529fedc9ffefa28246711cc
+package	v65536
+shader_versions	v65536
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 subsdk1 sdk
+romfs_marker	movie/cc_ed002a.webm
+zip_store	.png:.webm:.metallib
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB − 187 MB of bss (counted as used memory): a 3072 MB heap region
+mem_reserve	0xf0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/voice/=voice /chara/=chara /bg/=bg /bgeffect/=bgeffect /se/=se /script/=script /bgm/=bgm /movie/=movie /shader/=shader /system/=system /mask/=mask /manual/=manual /sysse/=sysse
+shader_note	CHAOS;CHILD shaders

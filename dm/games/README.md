@@ -63,7 +63,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [ANIMAL WELL](010020D01AD24000/README.md) | `010020D01AD24000` | 1.0.10 | 20.5.7 | its own (not named) | NVN |
 | [Animal Crossing: New Horizons](01006F8002326000/README.md) | `01006F8002326000` | 3.0.3 | 20.5.4 | Nintendo EPD (sead / agl / gsys) | NVN |
 | [Atelier Ryza: Ever Darkness & the Secret Hideout DX](0100199023B2E000/README.md) | `0100199023B2E000` | 1.2.0 | 18.3.2 | Gust's engine on Koei Tecmo's KTGL | NVN |
-| [ATRI -My Dear Moments-](0100215015C20000/README.md) | `0100215015C20000` | 1.0.1 | 11.4.0 | Visual novel engine | OpenGL |
+| [ATRI -My Dear Moments-](0100215015C20000/README.md) | `0100215015C20000` | 1.0.1 (Odin 2 Portal, EGL/GLES) | 11.4.0 | Visual novel engine | OpenGL |
 | [Baba Is You](01002CD00A51C000/README.md) | `01002CD00A51C000` | 1.0.12 | 19.3.3 | Multimedia Fusion 2 game on MP2 Games' runtime (Lua) | NVN |
 | [BALL x PIT](010086A022444000/README.md) | `010086A022444000` | 1.308 | 20.5.19 | Unity 6000.0.62f1 IL2CPP | NVN <!-- PEANUTS: 1.308 for Android (was 1.293) --> |
 | [Balatro](0100CD801CE5E000/README.md) | `0100CD801CE5E000` | 1.1.3 | 18.3.2 | LÖVE 11.4 (love-nx, LuaJIT, SDL) | OpenGL |
@@ -86,6 +86,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Catherine: Full Body](0100BF00112C0000/README.md) | `0100BF00112C0000` | 1.0.1a | 8.2.1 | Atlus GFD (CRI middleware) | NVN |
 | [Celeste](01002B30028F6000/README.md) | `01002B30028F6000` | 1.4.1.1 | 15.3.2 | MonoGame (C# → C++ by BRUTE) | NVN |
 | [Chained Echoes](0100C510166F0000/README.md) | `0100C510166F0000` | v1310720 | 14.3.0 | Unity 2020.3.36f1 IL2CPP | NVN |
+| [CHAOS;CHILD](0100837017CBA000/README.md) | `0100837017CBA000` | 1.0.1 (Odin 2 Portal, Turnip) | 13.3.7 | MAGES. visual novel engine | NVN |
 | [CHAOS;HEAD NOAH](0100C17017CBC000/README.md) | `0100C17017CBC000` | 1.0.3 (Odin 2 Portal, Turnip) | 13.3.7 | MAGES. visual novel engine | NVN |
 | [CLANNAD](0100A3A00CC7E000/README.md) | `0100A3A00CC7E000` | 1.0.7 | 6.6.0 | Prototype visual novel engine | NVN |
 | [CLANNAD Side Stories](01007B501372C000/README.md) | `01007B501372C000` | 1.0.0 | 10.8.2 | Prototype visual novel engine | NVN |
@@ -119,7 +120,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Europa](0100C8E01DD16000/README.md) | `0100C8E01DD16000` | 1.4.0 | 17.5.3 | Unreal Engine 4.26 / 4.27 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [FANTASIAN Neo Dimension](01001BB01E8E2000/README.md) | `01001BB01E8E2000` | 1.0.0, 1.0.2 | 17.5.8 | Unity 2022.3.30f1 IL2CPP, FMOD | NVN <!-- PEANUTS: experimental Android profile --> |
 | [FANTASY LIFE i: The Girl Who Steals Time](0100755017EE0000/README.md) | `0100755017EE0000` | 2.2.0 (and 1.5.0) | 18.3.7 | Unreal Engine 4 | NVN | <!-- PEANUTS -->
-| [Fate/stay night REMASTERED](010023301E41C000/README.md) | `010023301E41C000` | 1.4.2 b391 | 16.2.6 | TYPE-MOON's Fuzz engine | OpenGL |
+| [Fate/stay night REMASTERED](010023301E41C000/README.md) | `010023301E41C000` | 1.4.2 b391 (Odin 2 Portal, EGL/GLES) | 16.2.6 | TYPE-MOON's Fuzz engine | OpenGL |
 | [FINAL FANTASY (Pixel Remaster)](01000EA014150000/README.md) | `01000EA014150000` | 1.2.0 | 19.2.2 | Unity 2022.3.30f1 | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition](0100CE4010AAC000/README.md) | `0100CE4010AAC000` | 1.0.3 | 8.2.1 | Unity 2018.4.2f1 IL2CPP, FMOD | NVN |
 | [FINAL FANTASY RESONANCE](0100606026F12000/README.md) | `0100606026F12000` | 1.0.1 | 20.5.17 | Unreal Engine 5.6.1 | NVN |
