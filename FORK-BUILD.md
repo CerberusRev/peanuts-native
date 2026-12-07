@@ -2,7 +2,7 @@
 
 For version code 10001 with downloadable kits, see [FORK-REMOTE.md](FORK-REMOTE.md).
 
-The full APK uses `dev.nxnative.android.peanutsfork`, version code 10003, and bundles the 180 profiles and game build kits in `FORK-PROFILES.txt`.
+The full APK uses `dev.nxnative.android.peanutsfork`, version code 10003, and bundles the 184 profiles and game build kits in `FORK-PROFILES.txt`.
 
 ## Build inputs
 

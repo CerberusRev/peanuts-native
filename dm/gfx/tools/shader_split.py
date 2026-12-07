@@ -539,7 +539,10 @@ def glslc_section(d, h, size):
         ssz, soff, typ = struct.unpack_from('<3I', d, s)
         if typ: continue
         co, ko, kn, cn = struct.unpack_from('<4I', d, s + 0x30)
-        if soff + ssz > size or co + cn > ssz or ko + kn > ssz: return None
+        # Some SDK 4 GLSLC outputs (SNK HEROINES Tag Team Frenzy's shaderswitch.wad) store dataOffset=0 in the
+        # section header while co/ko are already absolute offsets from the output start (past the section headers).
+        limit = size if soff == 0 and co >= first and ko >= first else ssz
+        if soff + ssz > size or co + cn > limit or ko + kn > limit: return None
         secs.append((d[h + soff + co:h + soff + co + cn], d[h + soff + ko:h + soff + ko + kn]))
     return secs
 

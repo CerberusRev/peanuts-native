@@ -1,0 +1,34 @@
+# Game profile of SNK HEROINES Tag Team Frenzy (Switch, update 1.40 = v327680).
+# Format: see dm/games/README.md
+# SNK proprietary engine, Nintendo SDK 4.5.0 (NVN), GLSLC outputs in shaderswitch.wad, shaders/nx/, and main.
+
+# ---- Identity ----
+title_id	010027F00AD6C000
+program_id	010027F00AD6C000
+
+# ---- App ----
+name	SNK HEROINES Tag Team Frenzy
+ipa	SNKHeroinesTagTeamFrenzy.ipa
+app_category	public.app-category.fighting-games
+pad_layout	full
+
+# ---- Versions ----
+build	v327680	1.40	main=0bf05f210bff73ef929a842bd15bbd3d	subsdk0=73f98f5f7a34d4c520bda7c1a19cd9bd	sdk=d95547528dcd684e2813ec83d338a472
+package	v327680
+shader_versions	v327680
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	shaderswitch.wad
+
+# ---- Memory ----
+# main sets a heap of at most the pool - 64 MB - 108 MB of far BSS (counted as used memory).
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/shaderswitch.wad=wad	/shaders/=nx
+shader_note	SNK HEROINES Tag Team Frenzy shaders
