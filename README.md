@@ -30,7 +30,7 @@
 
 Peanuts Native Fork 0.1.0 supports 162 profiles with downloadable build kits, including new visual novels and fixes for startup crashes and high temperatures in Prototype engine games. See the release notes for tested game versions, downloads, and save migration instructions. [Fork releases](https://github.com/CerberusRev/peanuts-native/releases)
 
-The upcoming 0.1.2 release (not yet published; currently available by building from source) will bundle all 168 profiles and their build kits, adding CHAOS;HEAD NOAH, Digimon Survive, Muv-Luv Remastered, CHAOS;CHILD, Fate/stay night REMASTERED, and ATRI -My Dear Moments- (with Android EGL/OpenGL window presentation). See the [build recipe](FORK-BUILD.md) and [APK profile list](FORK-PROFILES.txt).
+The upcoming 0.1.2 release (not yet published; currently available by building from source) will bundle all 176 profiles and their build kits, adding CHAOS;HEAD NOAH, Digimon Survive, Muv-Luv Remastered, CHAOS;CHILD, Fate/stay night REMASTERED, ATRI -My Dear Moments- (with Android EGL/OpenGL window presentation), Etrian Odyssey HD 1–3, Muv-Luv Alternative REMASTERED, MELTY BLOOD: TYPE LUMINA, Little Busters! Converted Edition, Stella of The End, and Hyperdimension Neptunia Unlimited. See the [build recipe](FORK-BUILD.md) and [APK profile list](FORK-PROFILES.txt).
 
 ## Contents <!-- PEANUTS -->
 
@@ -79,6 +79,14 @@ These profiles were added after 0.1.0 and are **not supported yet** in the publi
 | [CHAOS;CHILD](dm/games/0100837017CBA000/README.md) | 1.0.1 | `0100837017CBA000` | Built on-device; title screen verified on Turnip (59 fps) |
 | [Fate/stay night REMASTERED](dm/games/010023301E41C000/README.md) | 1.4.2 b391 | `010023301E41C000` | Built on-device; English prologue played (Android EGL/OpenGL, 60 fps) |
 | [ATRI -My Dear Moments-](dm/games/0100215015C20000/README.md) | 1.0.1 | `0100215015C20000` | Built on-device; intro video, title screen, and start verified (Android EGL/OpenGL, 60 fps) |
+| [Etrian Odyssey HD](dm/games/01007FC017FE2000/README.md) | 1.0.3 | `01007FC017FE2000` | Built on-device; 1080p title screen verified on Turnip (59.3 fps, Character Portrait DLC loaded) |
+| [Etrian Odyssey II HD](dm/games/0100680017FE4000/README.md) | 1.0.3 | `0100680017FE4000` | Built on-device; 1080p title screen verified on Turnip (59.3 fps, Character Portrait DLC loaded) |
+| [Etrian Odyssey III HD](dm/games/010078A017FE6000/README.md) | 1.0.3a | `010078A017FE6000` | Built on-device; 1080p title screen verified on Turnip (59.3 fps, Character Portrait DLC loaded) |
+| [Muv-Luv Alternative REMASTERED](dm/games/01005BD01D6F0000/README.md) | 1.1.20 | `01005BD01D6F0000` | Built on-device; 1080p VP9 intro verified on Qualcomm `886.6` and Turnip 27 (native Guest Vulkan, 59.4 fps) |
+| [MELTY BLOOD: TYPE LUMINA](dm/games/01001E30126A0000/README.md) | 1.4.6 | `01001E30126A0000` | Built on-device; boot and Auto Save UI verified on Turnip (59.3 fps, 26/26 DLCs loaded) |
+| [Little Busters! Converted Edition](dm/games/0100943010310000/README.md) | 1.0.0 | `0100943010310000` | Built on-device; verified on Turnip (59.3 fps, 46 °C with Prototype heat fix) |
+| [Stella of The End](dm/games/01007200201C8000/README.md) | 1.0.0 | `01007200201C8000` | Built on-device; splash and opening verified on Turnip (59.2–60 fps, 43–45 °C with Prototype heat fix) |
+| [Hyperdimension Neptunia Unlimited](dm/games/01005A901EE3E000/README.md) (Japanese release) | 1.03 | `01005A901EE3E000` | Built on-device (`36,602` shaders); boot/UI verified on Turnip (59 fps) |
 
 ## Supported games
 

@@ -1,0 +1,34 @@
+# Game profile of MELTY BLOOD: TYPE LUMINA (Switch, update 1.4.6 = v1966080).
+# Format: see dm/games/README.md
+# French-Bread / DELiGHTWORKS engine, Nintendo SDK 11.4.9 (NVN), loose .bnsh shaders in Shader/.
+
+# ---- Identity ----
+title_id	01001E30126A0000
+program_id	01001E30126A0000
+
+# ---- App ----
+name	MELTY BLOOD: TYPE LUMINA
+ipa	MeltyBloodTypeLumina.ipa
+app_category	public.app-category.action-games
+pad_layout	full
+
+# ---- Versions ----
+build	v1966080	1.4.6	main=9e47b9fa25c29c68a34782283ae10960	subsdk0=cc5159d2f4b4d255a387f1411abb5807	sdk=5bb30f7980902b19b8babdc891061ef2
+package	v1966080
+shader_versions	v1966080
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	System/BtlCharaTbl.txt
+
+# ---- Memory ----
+# main sets a heap of at most the pool - 64 MB - 173 MB of far BSS (counted as used memory): 3072 MB heap region.
+mem_reserve	0xf0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/Shader/=shader
+shader_note	MELTY BLOOD: TYPE LUMINA shaders

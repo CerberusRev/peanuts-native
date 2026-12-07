@@ -1048,6 +1048,8 @@ static void prototype_light_event_wait_apply(module_t *m) {
         {"ab53346df8d55798ab3304d1712f9966", 0x1a96cc},   // CLANNAD Side Stories 1.0.0
         {"cf38595316baa425e792ce5cd122dfc6", 0x11417c},   // CLANNAD 1.0.7
         {"c6bee3d172c62c21c9d3788d96542c8b", 0x13901c},   // Summer Pockets REFLECTION BLUE 1.0.1
+        {"df3fab24e1d0c6e8f5ebb006009a2b1c", 0x1a3d3c},   // Little Busters! Converted Edition 1.0.0
+        {"346f0e1dbf495f1dcef0845802f60c3a", 0x2152fc},   // Stella of The End 1.0.0
     };
     if (m->nro || strcmp(m->name, "main")) return;
     for (size_t i = 0; i < sizeof k_prototype_wait / sizeof k_prototype_wait[0]; i++) {

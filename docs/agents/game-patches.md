@@ -65,7 +65,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | UE3's GMalloc setup skipped, the host allocator in (hle_uemalloc.c) | address space | gap | judgement | 1 | [Batman: Arkham Knight](../../dm/games/0100ACD0163D0000/README.md) | UE3 inlines the allocator's constructor into the GMalloc setup and has its own vtable layout (25 slots, 32-bit sizes), so the Unreal 4/5 discovery does not apply |
 | `build` → `game` | unused 272-byte slot pool: 4,194,304 → 65,536 slots | address space | gap | judgement | 1 | [Mario + Rabbids® Sparks of Hope](../../dm/games/0100317013770000/README.md) | Sparks of Hope's own init (Kingdom Battle has none) |
 | `build` → `sdk` | rows the rules would add the alignment cuts to (2d369d99, 12f16103, 311deab1) | address space | blocked: the games that reach them (Pokémon Brilliant Diamond, Monster Hunter Rise, 13 Sentinels: Aegis Rim; Brain Memory Training Academy; Ace Attorney Investigations Collection) have no Mac build: run one per build with the alignment cuts | checked: the rules resolved on each build's sdk, 2026-10-29 and 2026-10-30 | 16 | [sdk_patches.py](../../dm/tools/sdk_patches.py) | the rules give these builds the same node area cut and the three alignment cuts more; each row keeps the alignment out |
-| `build` → `engine` | Prototype LightEvent timed polling backoff | power | blocked: a new build needs its wait wrapper and original instruction checked | checked: verified in five main builds; cooler play reported on the AYN Odin2 Portal for four titles, 2026-12-05 | 5 | [CLANNAD](../../dm/games/0100A3A00CC7E000/README.md); [CLANNAD Side Stories](../../dm/games/01007B501372C000/README.md); [LOOPERS](../../dm/games/010062A0178A8000/README.md); [LUNARiA -Virtualized Moonchild-](../../dm/games/010020901D47E000/README.md); [Summer Pockets REFLECTION BLUE](../../dm/games/0100273013ECA000/README.md) | these builds share an event wrapper that turns a timed wait into a zero-timeout poll |
+| `build` → `engine` | Prototype LightEvent timed polling backoff | power | blocked: a new build needs its wait wrapper and original instruction checked | checked: verified in five main builds; cooler play reported on the AYN Odin2 Portal for four titles, 2026-12-05 | 7 | [CLANNAD](../../dm/games/0100A3A00CC7E000/README.md); [CLANNAD Side Stories](../../dm/games/01007B501372C000/README.md); [Little Busters! Converted Edition](../../dm/games/0100943010310000/README.md); [LOOPERS](../../dm/games/010062A0178A8000/README.md); [LUNARiA -Virtualized Moonchild-](../../dm/games/010020901D47E000/README.md); [Stella of The End](../../dm/games/01007200201C8000/README.md); [Summer Pockets REFLECTION BLUE](../../dm/games/0100273013ECA000/README.md) | these builds share an event wrapper that turns a timed wait into a zero-timeout poll |
 | `build` → `sdk` | rows of builds not on the game drive (9c73fb73, e01950c5) | address space | blocked: no copy on the drive to compare | judgement | 4 | [sdk_patches.py](../../dm/tools/sdk_patches.py) | likely what the rules give (each names one of their implementations) |
 | `build` → `engine` | ThreadedStreamBuffer load-acquires | race | blocked: no game files of those games on the drive to compare | judgement | 2 | [FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition](../../dm/games/0100CE4010AAC000/README.md); [Pokémon Mystery Dungeon: Rescue Team DX](../../dm/games/01003D200BAA2000/README.md) | the race is in Unity 2018.4's ThreadedStreamBuffer, engine code other Unity games of that era ship (Cuphead, AI: THE SOMNIUM FILES, Raging Loop): a function-matched rule per Unity version |
 | `build` → `game` | Game Freak's frame time of present interval 2 at a fixed address (Pokémon Sword and Shield) | frame rate | blocked: one version of each game on hand | checked: Sword main a3b75bcd3311385a and Shield main a16802625e7826bf (1.3.2): the same offset in both | 2 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md); [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the game's own table of frame times by present interval (16666667, 33333334, 50000000 ... ns as 64-bit words), which a search for those values could find in any build |
@@ -107,6 +107,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Fire Emblem Engage](#fire-emblem-engage) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [Fire Emblem: Three Houses](#fire-emblem-three-houses) | 12 | 0 | 0 | 0 | 0 | `build` → `game`, `build` → `host` |
 | [Hyrule Warriors: Age of Calamity](#hyrule-warriors-age-of-calamity) | 0 | 0 | 6 | 0 | 0 | `build` → `game` |
+| [Little Busters! Converted Edition](#little-busters-converted-edition) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [LOOPERS](#loopers) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Luigi's Mansion 3](#luigis-mansion-3) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [LUNARiA -Virtualized Moonchild-](#lunaria--virtualized-moonchild-) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
@@ -125,6 +126,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Pokémon Shield](#pokémon-shield) | 4 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
 | [Pokémon Shining Pearl](#pokémon-shining-pearl) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Pokémon Sword](#pokémon-sword) | 0 | 0 | 0 | 0 | 1 | `build` → `game` |
+| [Stella of The End](#stella-of-the-end) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Stray](#stray) | 1 | 0 | 0 | 0 | 0 | `build` → unreviewed |
 | [Subnautica](#subnautica) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Subnautica: Below Zero](#subnautica-below-zero) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
@@ -441,6 +443,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - frame step `+0xf87894`: interface frame counter: the update's 1/60 s frames, not 2 a call (state +0x40 the fraction)
   - frame step `+0x166dab4`: KIDS frame task: fps and the frame-rate block's ints = the cap, vsyncs per update marked; the block's float fps and the device frame rate follow the last update's measured vsyncs; the mud scripts step this update when a new 1/30 s tick began (state page target fps; 0 = the game's 30)
   - frame step `+0x166dc60`: KIDS frame task: the frame-rate object's steps × its fps × the vsyncs the update took (measured, at most 2) / 60 (state page target fps; 0 = as the game sets them)
+
+### Little Busters! Converted Edition
+
+[Little Busters! Converted Edition](../../dm/games/0100943010310000/README.md), `0100943010310000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its wait wrapper and original instruction checked, checked: verified in five main builds; cooler play reported on the AYN Odin2 Portal for four titles, 2026-12-05: Prototype LightEvent timed polling backoff. These builds share an event wrapper that turns a timed wait into a zero-timeout poll
+
+- **1.0.0 `main`** `df3fab24…`
+  - host [loader.c:1051](../../dm/host/loader.c#L1051): k_prototype_wait
 
 ### LOOPERS
 
@@ -1324,6 +1335,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 - **1.3.2 `main`** `a3b75bcd…`
   - host [hle_fpslock.c:103](../../dm/host/hle_fpslock.c#L103): engine frame limit set to fps_target: Game Freak frame time of interval 2
+
+### Stella of The End
+
+[Stella of The End](../../dm/games/01007200201C8000/README.md), `01007200201C8000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its wait wrapper and original instruction checked, checked: verified in five main builds; cooler play reported on the AYN Odin2 Portal for four titles, 2026-12-05: Prototype LightEvent timed polling backoff. These builds share an event wrapper that turns a timed wait into a zero-timeout poll
+
+- **1.0.0 `main`** `346f0e1d…`
+  - host [loader.c:1052](../../dm/host/loader.c#L1052): k_prototype_wait
 
 ### Stray
 

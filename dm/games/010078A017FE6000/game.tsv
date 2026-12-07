@@ -1,0 +1,36 @@
+# Game profile of Etrian Odyssey III HD (Switch, update 1.0.3a = v196608).
+# Format: see dm/games/README.md
+# Unity 2020.3.33f1 (IL2CPP) with FMOD, Nintendo SDK 13.3.5 (sdk and subsdk0 match AI: THE SOMNIUM FILES - nirvanA Initiative).
+
+# ---- Identity ----
+title_id	010078A017FE6000
+program_id	010078A017FE6000
+
+# ---- App ----
+name	Etrian Odyssey III HD
+ipa	EtrianOdysseyIIIHD.ipa
+app_category	public.app-category.role-playing-games
+pad_layout	full
+
+# ---- Versions ----
+build	v196608	1.0.3a	main=93b3ef545480f7bbe83e13ee1bbefc01	subsdk0=d0f13015e5badf2243d60a2bc9b978dd	sdk=3644a6760469451cabc99f00c540acc2
+package	v196608
+shader_versions	v196608
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/aa/settings.json
+zip_store	.assets:.bundle:.dat:.json:.resource:.ress:.metallib
+
+# ---- Memory ----
+# The NPDM declares 16 MB of system resource (virtual address memory). Uses the 16 GB alias region layout (address space only on Android) with the retail pool, as AI: THE SOMNIUM FILES - nirvanA Initiative (same Unity 2020.3 + SDK 13.3.5).
+sys_resource	0x1000000
+mem_reserve	0x428000000
+mem_alias	0x400000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+mem_used	0x8800000
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Etrian Odyssey III HD shaders
