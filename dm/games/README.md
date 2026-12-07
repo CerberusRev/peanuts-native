@@ -185,6 +185,10 @@ One row per profile; the notes are each profile's `README.md`.
 | [MotoGP 25](01006C7021024000/README.md) | `01006C7021024000` | 1.0.4 (`v262144`) | 18 | Unreal Engine 5 | NVN <!-- PEANUTS: Switch 1; observed on Android on one device with one custom driver --> |
 | [Muv-Luv Alternative REMASTERED](01005BD01D6F0000/README.md) | `01005BD01D6F0000` | 1.1.20 | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
 | [Muv-Luv Remastered](0100F3F01D6EE000/README.md) | `0100F3F01D6EE000` | 1.1.12 (Odin 2 Portal, Qualcomm) | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 00 REMASTERED](010079701DBEA000/README.md) | `010079701DBEA000` | 1.5.19 | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 01 REMASTERED](0100B0F01DBEC000/README.md) | `0100B0F01DBEC000` | 1.5.19 | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 02 REMASTERED](0100C7701DBEE000/README.md) | `0100C7701DBEE000` | 1.5.19 | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 03 REMASTERED](0100A7501DBF0000/README.md) | `0100A7501DBF0000` | 1.5.19 | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
 | [My Time at Sandrock](0100B63016916000/README.md) | `0100B63016916000` | 1.4.2.0 (provisional, packed on a PC, not run on a device) | 16.2.0 | Unity 2021.3.26f1 IL2CPP, Wwise | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](01005A20190A6000/README.md) | `01005A20190A6000` | 1.70 (Android bring-up) | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL | NVN, OpenGL UI <!-- PEANUTS: Peanuts-only profile --> |
 | [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS, US release](0100D2D0190A4000/README.md) | `0100D2D0190A4000` | 1.70 (Android bring-up) | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL | NVN, OpenGL UI <!-- PEANUTS: Peanuts-only profile --> |

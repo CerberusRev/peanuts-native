@@ -1,0 +1,34 @@
+# Game profile of Muv-Luv Unlimited: THE DAY AFTER - Episode 03 REMASTERED (Switch, update 1.5.19 = v196608).
+# Format: see dm/games/README.md
+# AGES Mk2 engine (smash / EGSL-to-SPIR-V), NintendoSDK nnSdk-16_2_6-Release (NVN API 55.15).
+# main embeds 540 SPIR-V shaders and renders directly through Android's Vulkan loader under native Guest Vulkan (DM_GUEST_VULKAN).
+
+# ---- Identity ----
+title_id	0100A7501DBF0000
+program_id	0100A7501DBF0000
+
+# ---- App ----
+name	Muv-Luv Unlimited: THE DAY AFTER - Episode 03 REMASTERED
+
+# ---- Versions ----
+build	v196608	1.5.19	main=566f39a26433ec41242a646cb4a4c727	subsdk3=220d36873cbb6d5dc39a9a37127ea80d	sdk=a5cb2175cad2ca2afdd4c13577dbd079
+package	v196608
+shader_versions	v196608
+
+# ---- Graphics ----
+guest_vulkan	566f39a26433ec41242a646cb4a4c727
+
+# ---- Files ----
+modules	main subsdk3 sdk
+romfs_marker	obb/pack.bin
+
+# ---- Memory ----
+# Same AGES Mk2 expanded pool as Muv-Luv Remastered / Alternative; mem_used 0x5000000 (80 MiB) covers main (41.7 MiB + 10.9 MiB BSS) + subsdk3 + sdk.
+mem_reserve	0x108000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xD8000000
+mem_used	0x5000000
+
+# ---- Shader split ----
+shader_note	Native Guest Vulkan (DM_GUEST_VULKAN); embeds 540 SPIR-V shaders in main, no NVN shader tables or GLSLC capture required.

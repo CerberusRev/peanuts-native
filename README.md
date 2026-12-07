@@ -30,7 +30,7 @@
 
 Peanuts Native Fork 0.1.0 supports 162 profiles with downloadable build kits, including new visual novels and fixes for startup crashes and high temperatures in Prototype engine games. See the release notes for tested game versions, downloads, and save migration instructions. [Fork releases](https://github.com/CerberusRev/peanuts-native/releases)
 
-The upcoming 0.1.2 release (not yet published; currently available by building from source) will bundle all 176 profiles and their build kits, adding CHAOS;HEAD NOAH, Digimon Survive, Muv-Luv Remastered, CHAOS;CHILD, Fate/stay night REMASTERED, ATRI -My Dear Moments- (with Android EGL/OpenGL window presentation), Etrian Odyssey HD 1–3, Muv-Luv Alternative REMASTERED, MELTY BLOOD: TYPE LUMINA, Little Busters! Converted Edition, Stella of The End, and Hyperdimension Neptunia Unlimited. See the [build recipe](FORK-BUILD.md) and [APK profile list](FORK-PROFILES.txt).
+The upcoming 0.1.2 release (not yet published; currently available by building from source) will bundle all 180 profiles and their build kits, adding CHAOS;HEAD NOAH, Digimon Survive, Muv-Luv Remastered, CHAOS;CHILD, Fate/stay night REMASTERED, ATRI -My Dear Moments- (with Android EGL/OpenGL window presentation), Etrian Odyssey HD 1–3, Muv-Luv Alternative REMASTERED, MELTY BLOOD: TYPE LUMINA, Little Busters! Converted Edition, Stella of The End, Hyperdimension Neptunia Unlimited, and Muv-Luv Unlimited: THE DAY AFTER Episodes 00–03 REMASTERED. See the [build recipe](FORK-BUILD.md) and [APK profile list](FORK-PROFILES.txt).
 
 ## Contents <!-- PEANUTS -->
 
@@ -87,6 +87,10 @@ These profiles were added after 0.1.0 and are **not supported yet** in the publi
 | [Little Busters! Converted Edition](dm/games/0100943010310000/README.md) | 1.0.0 | `0100943010310000` | Built on-device; verified on Turnip (59.3 fps, 46 °C with Prototype heat fix) |
 | [Stella of The End](dm/games/01007200201C8000/README.md) | 1.0.0 | `01007200201C8000` | Built on-device; splash and opening verified on Turnip (59.2–60 fps, 43–45 °C with Prototype heat fix) |
 | [Hyperdimension Neptunia Unlimited](dm/games/01005A901EE3E000/README.md) (Japanese release) | 1.03 | `01005A901EE3E000` | Built on-device (`36,602` shaders); boot/UI verified on Turnip (59 fps) |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 00 REMASTERED](dm/games/010079701DBEA000/README.md) | 1.5.19 | `010079701DBEA000` | Built on-device; 1080p title screen and New Game verified on Qualcomm `886.6` (native Guest Vulkan, 118.5 fps @ 120 Hz) |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 01 REMASTERED](dm/games/0100B0F01DBEC000/README.md) | 1.5.19 | `0100B0F01DBEC000` | Built on-device; 1080p title screen and New Game verified on Qualcomm `886.6` (native Guest Vulkan, 118.6 fps @ 120 Hz) |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 02 REMASTERED](dm/games/0100C7701DBEE000/README.md) | 1.5.19 | `0100C7701DBEE000` | Built on-device; 1080p title screen and New Game verified on Qualcomm `886.6` (native Guest Vulkan, 118.4 fps @ 120 Hz) |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 03 REMASTERED](dm/games/0100A7501DBF0000/README.md) | 1.5.19 | `0100A7501DBF0000` | Built on-device; 1080p title screen and New Game verified on Qualcomm `886.6` (native Guest Vulkan, 118.6 fps @ 120 Hz) |
 
 ## Supported games
 
