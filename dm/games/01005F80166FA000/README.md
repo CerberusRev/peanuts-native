@@ -2,7 +2,7 @@
 
 ## Status
 
-The tester reported that the opening passed on Android with Turnip and the Qualcomm system driver. Both logs passed launcher readiness and recorded zero failed Vulkan pipelines in their final summaries. The Turnip run recorded 24 save commits and activity from the 1920x1080 VP9 video and Vorbis audio decoders. The Qualcomm run found an existing save directory and recorded two save commits.
+Played on the AYN Odin 2 Portal (verified on both Turnip and the Qualcomm system driver). Both initial logs passed launcher readiness and recorded zero failed Vulkan pipelines in their final summaries. The Turnip run recorded 24 save commits and activity from the 1920x1080 VP9 video and Vorbis audio decoders. The Qualcomm run found an existing save directory and recorded two save commits.
 
 The profile uses game-owned pacing. At the app's 60 FPS setting, the host kept the game's own present interval. Both runs had a median of 59.2 FPS across logged pacing windows. The longest whole frame was 830.7 ms at 10.02 s on Turnip and 817.7 ms at 8.88 s on Qualcomm.
 

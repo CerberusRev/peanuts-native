@@ -63,7 +63,7 @@ These profiles are supported in the current [0.1.0 release](https://github.com/C
 | [CLANNAD Side Stories](dm/games/01007B501372C000/README.md) | 1.0.0 | `01007B501372C000` | Played |
 | [LOOPERS](dm/games/010062A0178A8000/README.md) | 1.0.1 | `010062A0178A8000` | Played |
 | [LUNARiA -Virtualized Moonchild-](dm/games/010020901D47E000/README.md) | 1.0.0 | `010020901D47E000` | Played |
-| [Senren \* Banka](dm/games/01005F80166FA000/README.md) | `v327680` | `01005F80166FA000` | Opening tested on Qualcomm and Turnip |
+| [Senren \* Banka](dm/games/01005F80166FA000/README.md) | `v327680` | `01005F80166FA000` | Played |
 | [Summer Pockets REFLECTION BLUE](dm/games/0100273013ECA000/README.md) (Japanese release) | 1.0.1 | `0100273013ECA000` | Experimental, pending a play test |
 | [TSUKIHIME -A piece of blue glass moon-](dm/games/010057A01E4D4000/README.md) (international release) | 1.0.2 | `010057A01E4D4000` | English prologue tested on Qualcomm and Turnip |
 
