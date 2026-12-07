@@ -30,7 +30,7 @@
 
 Peanuts Native Fork 0.1.0 supports 162 profiles with downloadable build kits, including new visual novels and fixes for startup crashes and high temperatures in Prototype engine games. See the release notes for tested game versions, downloads, and save migration instructions. [Fork releases](https://github.com/CerberusRev/peanuts-native/releases)
 
-The full 0.1.2 APK bundles all 168 profiles and their build kits, including CHAOS;HEAD NOAH, Digimon Survive, Muv-Luv Remastered, CHAOS;CHILD, Fate/stay night REMASTERED, and ATRI -My Dear Moments- (with Android EGL/OpenGL window presentation). See the [build recipe](FORK-BUILD.md) and [APK profile list](FORK-PROFILES.txt).
+The upcoming 0.1.2 release (not yet published; currently available by building from source) will bundle all 168 profiles and their build kits, adding CHAOS;HEAD NOAH, Digimon Survive, Muv-Luv Remastered, CHAOS;CHILD, Fate/stay night REMASTERED, and ATRI -My Dear Moments- (with Android EGL/OpenGL window presentation). See the [build recipe](FORK-BUILD.md) and [APK profile list](FORK-PROFILES.txt).
 
 ## Contents <!-- PEANUTS -->
 
@@ -49,7 +49,11 @@ too.
 
 ## Games added by this fork
 
-The fork includes the profiles below. Test status reflects what was checked on the AYN Odin 2 Portal.
+Test status reflects what was checked on the AYN Odin 2 Portal.
+
+### Included in 0.1.0
+
+These profiles are supported in the current [0.1.0 release](https://github.com/CerberusRev/peanuts-native/releases).
 
 | Game | Switch update | Title ID | Odin test status |
 | --- | --- | --- | --- |
@@ -62,6 +66,13 @@ The fork includes the profiles below. Test status reflects what was checked on t
 | [Senren \* Banka](dm/games/01005F80166FA000/README.md) | `v327680` | `01005F80166FA000` | Opening tested on Qualcomm and Turnip |
 | [Summer Pockets REFLECTION BLUE](dm/games/0100273013ECA000/README.md) (Japanese release) | 1.0.1 | `0100273013ECA000` | Experimental, pending a play test |
 | [TSUKIHIME -A piece of blue glass moon-](dm/games/010057A01E4D4000/README.md) (international release) | 1.0.2 | `010057A01E4D4000` | English prologue tested on Qualcomm and Turnip |
+
+### Pending 0.1.2 release (not yet supported in 0.1.0)
+
+These profiles were added after 0.1.0 and are **not supported yet** in the published 0.1.0 APK. They are in `main` and pending the 0.1.2 release (or building from source).
+
+| Game | Switch update | Title ID | Odin test status |
+| --- | --- | --- | --- |
 | [CHAOS;HEAD NOAH](dm/games/0100C17017CBC000/README.md) | 1.0.3 | `0100C17017CBC000` | Menu crash retest passed on Turnip |
 | [Digimon Survive](dm/games/010002400B770000/README.md) (Japanese release) | 1.0.5 | `010002400B770000` | Played on Turnip |
 | [Muv-Luv Remastered](dm/games/0100F3F01D6EE000/README.md) | 1.1.12 | `0100F3F01D6EE000` | Played on Qualcomm and Turnip (native Guest Vulkan) |
