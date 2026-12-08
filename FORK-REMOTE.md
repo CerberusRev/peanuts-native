@@ -1,5 +1,7 @@
 # Downloadable kit candidate for Peanuts Native Fork 0.1.0
 
+> Note: Peanuts Native Fork **0.1.2** is distributed as a bundled APK with all 184 profiles and build kits included (see [FORK-BUILD.md](FORK-BUILD.md)). The instructions below apply to the 0.1.0 downloadable-kit candidate.
+
 This recipe uses the source and 162-profile list at the `fork-v0.1.0` tag. The APK uses `dev.nxnative.android.peanutsfork`, version code 10001, and downloads missing kits for Prepare from the fork's GitHub release named `kits`, once the player allows downloads. A matching kit ZIP can also be imported through **Use a kit file**.
 
 Animal Crossing: New Horizons uses the standard 30 fps profile. This release removes the optional SpeedFix variant and its patch data.

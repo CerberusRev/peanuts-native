@@ -13,4 +13,4 @@ Update `1.0.1` (`v65536`, update title ID `0100E0C00ADAC800`), Nintendo SDK `nnS
 
 ## Android
 
-Tested on AYN Odin 2 Portal (Adreno 740, Android 13 / SDK 33, Turnip `v26.0.0-R8`): built cleanly on-device (~15 s, `stubs=0`, `126/126` shaders valid, `21/21` DLCs loaded), booted cleanly through the TAMSOFT splash into the 1080p classroom Joy-Con notice screen at `59.3 fps` (`16.9 ms` frame time, `1.0–1.1 ms` GPU, `2.2 GiB` game RAM). Note: like Peach Ball (same Honey∞Parade Games / Tamsoft engine), a background guest thread drives high CPU usage (`92–93 °C` core peak in short test).
+Tested on AYN Odin 2 Portal (Adreno 740, Android 13 / SDK 33, Turnip `v26.0.0-R8`): built cleanly on-device (~15 s, `stubs=0`, `126/126` shaders valid, `21/21` DLCs loaded), booted cleanly through the TAMSOFT splash into the 1080p classroom Joy-Con notice screen at `59.3 fps` (`16.9 ms` frame time, `1.0–1.1 ms` GPU, `2.2 GiB` game RAM). With the Tamsoft `LoadThread` idle sleep patch applied, `LoadThread` CPU usage drops to `12–18 ms/s`.

@@ -13,4 +13,4 @@ US release, update `1.0.2` (`v131072`, update title ID `0100D1800D902800`), Nint
 
 ## Android
 
-Tested on AYN Odin 2 Portal (Adreno 740, Android 13 / SDK 33, Turnip `v26.0.0-R8`): built cleanly on-device (~25 s, `stubs=0`, `163/163` shaders valid, `10/10` DLCs loaded), booted cleanly through the TAMSOFT splash (`59.3 fps`) into the 1080p `Ver 1.0.2` title screen (`Start Game / DLC / Online Manual`, `30 fps`, `1.4 ms` GPU, `2.4 GiB` game RAM). Note: a background guest thread drives high CPU usage (`94 °C` core peak in short test) and may warrant a future spin-wait investigation if sustained temps stay elevated.
+Tested on AYN Odin 2 Portal (Adreno 740, Android 13 / SDK 33, Turnip `v26.0.0-R8`): built cleanly on-device (~25 s, `stubs=0`, `163/163` shaders valid, `10/10` DLCs loaded), booted cleanly through the TAMSOFT splash (`59.3 fps`) into the 1080p `Ver 1.0.2` title screen (`Start Game / DLC / Online Manual`, `30 fps`, `1.4 ms` GPU, `2.4 GiB` game RAM). With the Tamsoft `LoadThread` idle sleep and `CRendSpanMgr` 30 fps `SleepThread` patches applied, CPU usage drops to `MainLoop` `31–90 ms/s` and `LoadThread` `15–42 ms/s`.
