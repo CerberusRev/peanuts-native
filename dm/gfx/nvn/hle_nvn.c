@@ -2217,7 +2217,22 @@ static int dcmp(const void *a, const void *b) { double x = *(const double *)a, y
 // then render-target traffic per frame (attachment load / store bytes, passes that load and store everything, stores saved by DM_NVN_UNWRITTEN_DC) and guest-thread CPU by Switch priority
 static void power_line(uint64_t frame) {
 #if !PLAT_APPLE
-    (void)frame;   // task_power_info has no Android counterpart yet (android/PORTING.md)
+    // PEANUTS: task_power_info has no Android counterpart yet (android/PORTING.md),
+    // but guest-thread CPU and yield / spin-backoff telemetry work on Linux too.
+    static uint64_t pt;
+    uint64_t t = now_ns();
+    if (pt && t > pt) {
+        double s = (t - pt) / 1e9;
+        char yt[192], tc[400];
+        dm_yield_top(yt, sizeof yt);
+        dm_thread_cpu(tc, sizeof tc, s);
+        LOG("[nvn] threads up to frame %llu: CPU %s; top yielders: %s", frame, tc, yt);
+    } else {
+        char yt[192], tc[400];
+        dm_yield_top(yt, sizeof yt);
+        dm_thread_cpu(tc, sizeof tc, 1);
+    }
+    pt = t;
 #else
     static uint64_t pt, pe, pcpu, pp, piw, ppw, pg, pf, pld, pst, pfu, pudc; static mach_timebase_info_data_t tb; if (!tb.denom) mach_timebase_info(&tb);
     task_power_info_v2_data_t pw; mach_msg_type_number_t n = TASK_POWER_INFO_V2_COUNT;
