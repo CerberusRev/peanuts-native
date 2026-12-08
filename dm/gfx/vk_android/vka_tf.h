@@ -6,7 +6,8 @@
 
 // What a vertex shader's control section says it captures (dm/gfx/tools/dmsh_build.py tf_layout reads the same bytes for the Metal library): for each of the four
 // feedback buffers its bytes per vertex and the outputs written there one after the other, each `comp` float components (from x on) of the generic output at Location `loc`
-enum { VKA_TF_OUTS = 32 };
+// (0..31, control section bytes 0x20..0x3f) or BuiltIn Position (`VKA_TF_LOC_POSITION`, control section byte 0x00)
+enum { VKA_TF_OUTS = 32, VKA_TF_LOC_POSITION = 32 };
 typedef struct { uint16_t stride[4]; uint8_t n[4], loc[4][VKA_TF_OUTS], comp[4][VKA_TF_OUTS]; } vka_tf_layout;
 // A Maxwell control section's layout: 1 = it captures and out says what, 0 = it captures nothing (or the section is an NVN2 one), -1 = a form this does not know
 int vka_tf_layout_read(const uint8_t *ctl, size_t n, vka_tf_layout *out);
