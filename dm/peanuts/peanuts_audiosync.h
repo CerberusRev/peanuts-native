@@ -20,6 +20,10 @@ void pn_as_frame(uint64_t now_ns, int fps);
 int pn_audio_follow(int index, int16_t *buf, int n, int cap);
 // The tempo the output follows now (1 = real time); for the log and the tests
 double pn_as_ratio(void);
+// Direct AudioOut (not AudioRenderer): step the game-pace follower from a non-callback thread (consumed_ns: guest PCM consumed since the last step)
+void pn_as_direct_step(double consumed_ns);
+// Lock-free tempo for direct AudioOut callbacks (clamped to the inaudible resampler band [P_LO, 1.0]; 1.0 when off)
+double pn_as_direct_ratio(void);
 // A group of the game's voices was paused and started again within 300 ms (peanuts_audiovoice.c, the game's thread)
 void pn_as_resync(uint64_t now_ns);
 // For the tests: forget every state (renderers, frames, tempo) and read PN_AUDIO_FOLLOW again
