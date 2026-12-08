@@ -49,6 +49,18 @@ static void t_layout(void) {
     CHECK(vka_tf_layout_read(c, sizeof c, &L) == -1, "five components: unknown form");
     c[0x4dc] = 3; c[0x6e8] = 0;
     CHECK(vka_tf_layout_read(c, sizeof c, &L) == -1, "a stride with no outputs: unknown form");
+    char why[640];
+    c[0x6e8] = 1; c[0x4dc] = 3; c[0xdc] = 0x07;
+    vka_tf_layout_explain(c, sizeof c, why, sizeof why);
+    CHECK(strstr(why, "location byte 0x7") && strstr(why, "buffer 0 stride 12 count 1 locations 07 +0x2dc 00 components 03") && strstr(why, "buffer 2 stride 28 count 3"),
+          "an unknown form is described with its check and raw bytes: %s", why);
+    c[0xdc] = 0x23; uint16_t pad = 16; memcpy(c + 0x6dc, &pad, 2);
+    vka_tf_layout_explain(c, sizeof c, why, sizeof why);
+    CHECK(strstr(why, "buffer 0: stride 16, its outputs' components make 12 bytes") != NULL, "a padded stride is named: %s", why);
+    pad = 12; memcpy(c + 0x6dc, &pad, 2);
+    vka_tf_layout_explain(c, sizeof c, why, sizeof why);
+    CHECK(!strcmp(why, "a known form"), "a known form is not described: %s", why);
+    vka_tf_layout_explain(c, sizeof c, why, 8); CHECK(strlen(why) < 8, "a short buffer is not overrun");
     c[0x6e8] = 1; uint32_t v2 = 0xc9; memcpy(c + 4, &v2, 4);
     CHECK(vka_tf_layout_read(c, sizeof c, &L) == 0, "an NVN2 section: no capture");
 }

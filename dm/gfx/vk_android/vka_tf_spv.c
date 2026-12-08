@@ -8,8 +8,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-int vka_tf_layout_read(const uint8_t *c, size_t n, vka_tf_layout *out) {
+// The reader, with the first check a section of unknown form fails written into why (when given)
+#define WHY(...) do { if (why && whyn) snprintf(why, whyn, __VA_ARGS__); } while (0)
+static int layout_read(const uint8_t *c, size_t n, vka_tf_layout *out, char *why, size_t whyn) {
     memset(out, 0, sizeof *out);
+    if (why && whyn) why[0] = 0;
     if (!c || n < 0x6ec) return 0;
     uint32_t magic, ver; memcpy(&magic, c, 4); memcpy(&ver, c + 4, 4);
     if (magic == 0x98761234u && ver == 0xc9) return 0;   // an NVN2 section has no such fields
@@ -18,16 +21,40 @@ int vka_tf_layout_read(const uint8_t *c, size_t n, vka_tf_layout *out) {
     for (int b = 0; b < 4; b++) {
         if (!out->stride[b]) continue;
         unsigned cnt = c[0x6e8 + b], sum = 0;
-        if (cnt < 1 || cnt > VKA_TF_OUTS) return -1;
+        if (cnt < 1 || cnt > VKA_TF_OUTS) { WHY("buffer %d: %u outputs (1 to %d known)", b, cnt, VKA_TF_OUTS); return -1; }
         for (unsigned i = 0; i < cnt; i++) {
             unsigned loc = c[0xdc + 0x80 * b + i], sz = c[0x4dc + 0x80 * b + i];
-            if (loc < 0x20 || loc >= 0x40 || sz < 1 || sz > 4) return -1;   // generic outputs only, one to four components
+            if (loc < 0x20 || loc >= 0x40) { WHY("buffer %d output %u: location byte %#x (generic outputs 0x20 to 0x3f known)", b, i, loc); return -1; }
+            if (sz < 1 || sz > 4) { WHY("buffer %d output %u: %u components (1 to 4 known)", b, i, sz); return -1; }
             out->loc[b][i] = (uint8_t)(loc - 0x20); out->comp[b][i] = (uint8_t)sz; sum += sz;
         }
-        if (out->stride[b] != 4 * sum) return -1;
+        if (out->stride[b] != 4 * sum) { WHY("buffer %d: stride %u, its outputs' components make %u bytes", b, out->stride[b], 4 * sum); return -1; }
         out->n[b] = (uint8_t)cnt;
     }
     return 1;
+}
+int vka_tf_layout_read(const uint8_t *c, size_t n, vka_tf_layout *out) { return layout_read(c, n, out, NULL, 0); }
+// A section of unknown form, described for the red line: the check it fails, then the raw fields of each buffer with a stride (the count, the location bytes at +0xdc,
+// the bytes at +0x2dc no reader takes yet, the component bytes at +0x4dc; at most 16 of each), so one log shows the form a new rule has to read
+void vka_tf_layout_explain(const uint8_t *c, size_t n, char *buf, size_t bn) {
+    if (!buf || !bn) return;
+    buf[0] = 0;
+    vka_tf_layout L; char why[160];
+    int st = layout_read(c, n, &L, why, sizeof why);
+    if (st >= 0) { snprintf(buf, bn, st ? "a known form" : "no capture"); return; }
+    uint32_t magic, ver; memcpy(&magic, c, 4); memcpy(&ver, c + 4, 4);
+    size_t k = (size_t)snprintf(buf, bn, "%s; section magic %08x version %#x, buffer count byte %u", why, magic, ver, n > 0x6ec ? c[0x6ec] : 0u);
+    for (int b = 0; b < 4 && k < bn; b++) {
+        uint16_t s; memcpy(&s, c + 0x6dc + 2 * b, 2);
+        if (!s) continue;
+        unsigned cnt = c[0x6e8 + b], show = cnt < 1 || cnt > 16 ? 16 : cnt;
+        static const uint16_t at[3] = {0xdc, 0x2dc, 0x4dc}; static const char *const nm[3] = {"locations", "+0x2dc", "components"};
+        k += (size_t)snprintf(buf + k, bn - k, "; buffer %d stride %u count %u", b, s, cnt);
+        for (int f = 0; f < 3 && k < bn; f++) {
+            k += (size_t)snprintf(buf + k, bn - k, " %s", nm[f]);
+            for (unsigned i = 0; i < show && k < bn; i++) k += (size_t)snprintf(buf + k, bn - k, "%c%02x", i ? ',' : ' ', c[at[f] + 0x80 * b + i]);
+        }
+    }
 }
 
 enum { Op_ConstantNull = 46, Op_EntryPoint = 15, Op_Capability = 17, Op_TypeFloat = 22, Op_TypeVector = 23, Op_TypePointer = 32, Op_Function = 54, Op_FunctionEnd = 56, Op_Variable = 59,
