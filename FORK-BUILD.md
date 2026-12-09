@@ -1,8 +1,8 @@
-# Build Peanuts Native Fork 0.1.2
+# Build Peanuts Native Fork 0.1.2.1
 
 For version code 10001 with downloadable kits, see [FORK-REMOTE.md](FORK-REMOTE.md).
 
-The full APK uses `dev.nxnative.android.peanutsfork`, version code 10006, and bundles the 184 profiles and game build kits in `FORK-PROFILES.txt`.
+The full APK uses `dev.nxnative.android.peanutsfork`, version code 10007, and bundles the 184 profiles and game build kits in `FORK-PROFILES.txt`.
 
 ## Build inputs
 
@@ -26,12 +26,12 @@ Set `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, and `NX_SIGN_PASS` in the build environmen
 ```powershell
 Set-Location .\android\app
 .\gradlew.bat --no-daemon apk -PnxApp=peanuts -PnxRelease=true -PnxAppId=peanutsfork `
-    '-PnxLabel=Peanuts Native Fork' '-PnxVersion=0.1.2' '-PnxVersionCode=10006' `
+    '-PnxLabel=Peanuts Native Fork' '-PnxVersion=0.1.2.1' '-PnxVersionCode=10007' `
     -PnxPackEngine=native -PnxGenericHost=true -PnxKits=bundled `
     '-PnxKitsRepo=CerberusRev/peanuts-native' "-PnxKitsKey=$kitKey" `
     "-PnxGames=$profiles" "-PnxPackStage=$stage"
 ```
 
-The output is `android/app/out/peanuts-native-0.1.2.apk`. On Linux use the `gradlew` script and the same Gradle options.
+The output is `android/app/out/peanuts-native-0.1.2.1.apk`. On Linux use the `gradlew` script and the same Gradle options.
 
 The distributed Android APK is GPL-3.0-or-later. See the [Android license notices](android/NOTICE.md), [GNU GPL version 3 text](LICENSE), and [upstream MIT notice](LICENSES/MIT.txt).

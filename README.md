@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="status" src="https://img.shields.io/badge/fork%20release-0.1.2-brightgreen"> <!-- PEANUTS -->
+  <img alt="status" src="https://img.shields.io/badge/fork%20release-0.1.2.1-brightgreen"> <!-- PEANUTS -->
   <img alt="Android license" src="https://img.shields.io/badge/Android%20license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%2012%2B-green">
 </p>
@@ -28,7 +28,7 @@
 
 ## Fork release
 
-Peanuts Native Fork **0.1.2** bundles **184 game profiles** and their build kits (all 153 upstream Peanuts Native 0.1.11 profiles plus 31 fork-added profiles). Compared to 0.1.0 (162 profiles), 0.1.2 adds 22 game profiles—CHAOS;HEAD NOAH, Digimon Survive, Muv-Luv Remastered, CHAOS;CHILD, Fate/stay night REMASTERED, ATRI -My Dear Moments-, Etrian Odyssey HD 1–3, Muv-Luv Alternative REMASTERED, MELTY BLOOD: TYPE LUMINA, Little Busters! Converted Edition, Stella of The End, Hyperdimension Neptunia Unlimited, Muv-Luv Unlimited: THE DAY AFTER Episodes 00–03 REMASTERED, Neptunia x SENRAN KAGURA: Ninja Wars, SENRAN KAGURA Peach Ball, SENRAN KAGURA Reflexions, and SNK HEROINES Tag Team Frenzy—along with an Android EGL/OpenGL window presenter, a `BuiltIn Position` transform feedback capture fix, Tamsoft `LoadThread` / Peach Ball 30 fps thermal fixes, and direct `AudioOut` 1.5% pace-following for ~59.3 Hz panels. See [Fork releases](https://github.com/CerberusRev/peanuts-native/releases), the [build recipe](FORK-BUILD.md), and the [APK profile list](FORK-PROFILES.txt).
+Peanuts Native Fork **0.1.2.1** bundles **184 game profiles** and their build kits (all 153 upstream Peanuts Native 0.1.11 profiles plus 31 fork-added profiles). Compared to 0.1.0 (162 profiles), 0.1.2 adds 22 game profiles—CHAOS;HEAD NOAH, Digimon Survive, Muv-Luv Remastered, CHAOS;CHILD, Fate/stay night REMASTERED, ATRI -My Dear Moments-, Etrian Odyssey HD 1–3, Muv-Luv Alternative REMASTERED, MELTY BLOOD: TYPE LUMINA, Little Busters! Converted Edition, Stella of The End, Hyperdimension Neptunia Unlimited, Muv-Luv Unlimited: THE DAY AFTER Episodes 00–03 REMASTERED, Neptunia x SENRAN KAGURA: Ninja Wars, SENRAN KAGURA Peach Ball, SENRAN KAGURA Reflexions, and SNK HEROINES Tag Team Frenzy—along with an Android EGL/OpenGL window presenter, a `BuiltIn Position` transform feedback capture fix, Tamsoft `LoadThread` / Peach Ball 30 fps thermal fixes, and direct `AudioOut` 1.5% pace-following for ~59.3 Hz panels. **0.1.2.1** is a hotfix on top of 0.1.2 adding `WaitSynchronization` FIFO wake-order and short-wait attribution fixes (`hle_thread.c`) and gating `audren` `RequestUpdate` waiting and catch-up rendering on active `is_new` effects (`hle_audren.c`), eliminating audio mutex hitching in *MELTY BLOOD: TYPE LUMINA*. See [Fork releases](https://github.com/CerberusRev/peanuts-native/releases), the [build recipe](FORK-BUILD.md), and the [APK profile list](FORK-PROFILES.txt).
 
 ## Contents <!-- PEANUTS -->
 
@@ -51,7 +51,7 @@ Test status reflects what was checked on the AYN Odin 2 Portal.
 
 ### Included in 0.1.0
 
-These profiles were added in the [0.1.0 release](https://github.com/CerberusRev/peanuts-native/releases) and remain bundled in 0.1.2.
+These profiles were added in the [0.1.0 release](https://github.com/CerberusRev/peanuts-native/releases) and remain bundled in 0.1.2.1.
 
 | Game | Switch update | Title ID | Odin test status |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ These profiles were added in the [0.1.0 release](https://github.com/CerberusRev/
 
 ### Added in 0.1.2
 
-These profiles were added after 0.1.0 and are bundled in the [0.1.2 release](https://github.com/CerberusRev/peanuts-native/releases).
+These profiles were added after 0.1.0 and are bundled in the [0.1.2 / 0.1.2.1 releases](https://github.com/CerberusRev/peanuts-native/releases).
 
 | Game | Switch update | Title ID | Odin test status |
 | --- | --- | --- | --- |
@@ -81,7 +81,7 @@ These profiles were added after 0.1.0 and are bundled in the [0.1.2 release](htt
 | [Etrian Odyssey II HD](dm/games/0100680017FE4000/README.md) | 1.0.3 | `0100680017FE4000` | Built on-device; 1080p title screen verified on Turnip (59.3 fps, Character Portrait DLC loaded) |
 | [Etrian Odyssey III HD](dm/games/010078A017FE6000/README.md) | 1.0.3a | `010078A017FE6000` | Built on-device; 1080p title screen verified on Turnip (59.3 fps, Character Portrait DLC loaded) |
 | [Muv-Luv Alternative REMASTERED](dm/games/01005BD01D6F0000/README.md) | 1.1.20 | `01005BD01D6F0000` | Built on-device; 1080p VP9 intro verified on Qualcomm `886.6` and Turnip 27 (native Guest Vulkan, 59.4 fps) |
-| [MELTY BLOOD: TYPE LUMINA](dm/games/01001E30126A0000/README.md) | 1.4.6 | `01001E30126A0000` | Built on-device; boot and Auto Save UI verified on Turnip (59.3 fps, 26/26 DLCs loaded) |
+| [MELTY BLOOD: TYPE LUMINA](dm/games/01001E30126A0000/README.md) | 1.4.6 | `01001E30126A0000` | Built on-device; verified through a full match with sound enabled on Turnip (59.3 fps, 26/26 DLCs loaded) |
 | [Little Busters! Converted Edition](dm/games/0100943010310000/README.md) | 1.0.0 | `0100943010310000` | Built on-device; verified on Turnip (59.3 fps, 46 °C with Prototype heat fix) |
 | [Stella of The End](dm/games/01007200201C8000/README.md) | 1.0.0 | `01007200201C8000` | Built on-device; splash and opening verified on Turnip (59.2–60 fps, 43–45 °C with Prototype heat fix) |
 | [Hyperdimension Neptunia Unlimited](dm/games/01005A901EE3E000/README.md) (Japanese release) | 1.03 | `01005A901EE3E000` | Built on-device (`36,602` shaders); boot/UI verified on Turnip (59 fps) |
