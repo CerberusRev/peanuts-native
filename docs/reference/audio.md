@@ -373,6 +373,16 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
 - **Found on:** [Super Mario Bros. Wonder](../../dm/games/010015100B514000/README.md).
 - **Check:** `DM_AUDREN_TRACE=1` logs every update with the number of frames rendered since the previous one.
 
+<!-- PEANUTS(upstream-candidate) begin: Blocking or catching up on ordinary RequestUpdate calls phase-locks audio threads inside their mutex -->
+### Blocking or catching up on ordinary `RequestUpdate` calls phase-locks audio threads inside their mutex
+
+- **Symptom:** severe frame-time hitches (`[longframe]` `guest waits` hundreds to `3,088.3 ms`, `longest` `5–12 ms: mutex, ended by 0x... 'SoundPlayThread'`, `24` `DM_HITCH_DUMP` hits) during active gameplay while turning sound off in the game options restores smooth `59.3 fps` pacing. `DM_HITCH_DUMP` shows the audio thread parked in `host-work` inside `RequestUpdate` (`AudioRenderSystem::Update`) holding an `SdkMutexType`, while the main thread blocks waiting on that mutex.
+- **Cause:** `h_ars_Update` in `dm/host/hle_audren.c` ran its `15 ms` `DM_AUDREN_WAIT` sleep and catch-up render whenever `renders == last_r` (no render frame completed since the previous `RequestUpdate`). When a game thread holds an audio-engine mutex around `WaitSystemEvent` or back-to-back `RequestUpdate` calls (for example after finishing a slow update that missed the 5 ms render boundary, or when `DM_AUDREN_WAIT` shifts the `5 ms` wait into the next update inside the lock), every `RequestUpdate` sees `renders == last_r` right after waking and sleeps inside `h_ars_Update` while still holding the game's audio mutex. Even normal UI or sound-state queries from the main thread then stall across dozens or hundreds of `5 ms` cycles behind that mutex. On Horizon, only an update whose preceding update flagged a new effect (`EffectInfoBase::InParameter::is_new`) can lose state initialization if another update runs before a render pass (`ApplyLightLimiterEffect`).
+- **Fix:** `audren_has_new_effect()` in `dm/host/hle_audren.c` parses the `UpdateDataHeader` (`REV1`–`REV15`) and checks whether any active effect slot (`type != Invalid`) has `is_new != 0`. `h_ars_Update` now only performs the `DM_AUDREN_WAIT` wait and catch-up `render_once` when the previous update left `effect_init_pending` set and `renders == last_r`; ordinary updates call the SDK update and return immediately without blocking or rendering catch-up frames.
+- **Check:** `t_audren_work` (`test_update_gating`) verifies `audren_has_new_effect` header/bounds/effect checks, immediate return without catch-up on ordinary back-to-back updates, waiting for an incoming render when `is_new` is pending (without phase-locking subsequent updates), catch-up fallback when no render arrives, and zero wait/catch-up when a render already completed.
+- **Found on:** [MELTY BLOOD: TYPE LUMINA](../../dm/games/01001E30126A0000/README.md#found-on-this-game) (SDK `11.4.9`, French-Bread / DELiGHTWORKS sound thread holding `SdkMutexType` across `RequestUpdate`). **Open:** pending on-device verification on the Odin 2 Portal with sound enabled.
+<!-- PEANUTS(upstream-candidate) end -->
+
 ### A sound driver that never waits on the renderer event
 
 - **Symptom:** the sound runs about 50 times faster than the output; the loop runs 11,000 updates a second on one core.
