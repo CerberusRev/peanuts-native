@@ -85,6 +85,17 @@ void *guest_sym(const char *name) {
     pthread_rwlock_rdlock(&g_modules_mu); void *p = loaded_sym(name); pthread_rwlock_unlock(&g_modules_mu);
     return p;
 }
+// PEANUTS(upstream-candidate): search loaded modules after the caller's module (nn::ro::LookupNextSymbol / RTLD_NEXT)
+void *guest_sym_next(const void *caller, const char *name) {
+    pthread_rwlock_rdlock(&g_modules_mu);
+    module_t *cm = caller ? module_of(caller) : NULL;
+    int start = 0;
+    if (cm) for (int i = 0; i < g_nloaded; i++) if (g_loaded[i] == cm) { start = i + 1; break; }
+    void *p = NULL;
+    for (int i = start; i < g_nloaded && !p; i++) p = module_sym(g_loaded[i], name);
+    pthread_rwlock_unlock(&g_modules_mu);
+    return p;
+}
 // For modules with the patch area before the base (patch_off < 0) addresses in the patch area count too, as for modules whose patch area follows the image (crash reports, the GC pause's "in guest code" test)
 module_t *module_of(const void *p) {
     for (int i = 0; i < g_nmod; i++) {
@@ -256,6 +267,10 @@ static void read_layout(module_t *m, const char *dir) {
         else if (!strcmp(key, "FPS_LIMIT_STATE_OFF")) m->fps_limit_state_off = v;
         else if (!strcmp(key, "UE_MALLOC_VT")) m->ue_malloc_vt = v;
         else if (!strcmp(key, "UE_MALLOC_SLOT")) m->ue_malloc_slot = (unsigned)v;
+        else if (!strcmp(key, "UE_MALLOC_SELF")) m->ue_malloc_self = v;
+        else if (!strcmp(key, "UE_MALLOC_SELF_PTR")) m->ue_malloc_self_ptr = v;
+        else if (!strcmp(key, "UE_TLS_ALLOC")) m->ue_tls_alloc = v;
+        else if (!strcmp(key, "UE_TLS_FREE")) m->ue_tls_free = v;
         else if (!strcmp(key, "UE3_GMALLOC_OBJ")) m->ue3_gmalloc_obj = v;   // PEANUTS: rule ue3_gmalloc (hle_uemalloc.c)
         else if (!strcmp(key, "UE3_GMALLOC_VT")) m->ue3_gmalloc_vt = v;
         else if (!strcmp(key, "UE3_GMALLOC_CUT")) m->ue3_gmalloc_cut = v;
