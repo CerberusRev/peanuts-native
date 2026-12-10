@@ -47,7 +47,7 @@ It is developed and tested on the AYN Thor (dual screen, Snapdragon 8 Gen 2, 16 
 
 ### How much RAM do I need?
 
-The documented requirement is 12 GB or more. On 8 GB devices, building large games crashed before 0.1.1. Since 0.1.1 the build uses fewer workers on devices with less memory, so it is slower but should finish. Playing on 8 GB is untested and may not work for every game.
+12 GB or more is recommended, not required: if a game runs fine on your phone with less, that is fine. Since 0.1.1 the build uses fewer workers on devices with less memory, so it is slower but should finish. Some games have been played normally on 8 GB phones; large games may run out of memory there, and then 12 GB is the answer.
 
 ### How much storage do I need?
 
@@ -117,7 +117,7 @@ The app keeps only two font files from the firmware. It does not copy or install
 
 ### What do the firmware errors mean?
 
-The row shows **Firmware not added:** and a reason. The last one in this table comes as a dialog instead.
+The row shows **Firmware not added:** and a reason. The last two in this table come as a dialog instead.
 
 | Reason | Meaning | Fix |
 |---|---|---|
@@ -127,6 +127,7 @@ The row shows **Firmware not added:** and a reason. The last one in this table c
 | **cannot read FontStandard / FontNintendoExtended … prod.keys has no key_area_key_…** | The font archive is present, but the selected keys lack its encryption generation. | Select your keys that match the firmware, then pick the firmware again. Repeating the import with the same older keys cannot decrypt it. |
 | **could not copy the zip** | The zip could not be read from where it is. | Copy the zip to the device's storage and pick it there. |
 | **That folder is not on the phone's storage** | You picked a cloud folder. | Pick a folder on the device or its SD card. |
+| **That SD card or USB drive is not readable yet** | Android shows the drive, but the app cannot open it yet. Some phones take a moment after the drive is plugged in. | Wait a moment, then pick the folder again. |
 
 ### Can I replace or remove the keys or the firmware?
 
@@ -324,6 +325,20 @@ The games tested for 0.1.1 were Link's Awakening, Echoes of Wisdom, Fire Emblem:
 
 0.1.10 also adds Hades II and Tiebreak: Official Game of the ATP and WTA, both played on an AYN Thor with a Turnip driver.
 
+0.2.0 adds fourteen games, each played by a contributor on an Adreno phone. On an AYN Thor with Turnip 27.0.0-R2: Steven Universe: Save the Light and Unleash the Light, both Doraemon Story of Seasons games, Story of Seasons: Friends of Mineral Town (30 minutes; Qualcomm's own driver for a short run, and one scripted cold-cache launch crashed while loading), Katamari Damacy REROLL, Once Upon a Katamari (also Qualcomm's driver) and We Love Katamari REROLL + Royal Reverie (30 minutes; Qualcomm's driver not tried, Royal Reverie and the later timed stages not checked yet); Doraemon Story of Seasons also on Qualcomm's driver. INSIDE played for 8 and 9 minutes with Turnip 27.0.0-R2 at the game's own 30 fps (Qualcomm's driver draws coloured blocks over the fog). TUNIC on an AYN Odin 2 with Turnip and Qualcomm's driver. DreadOut 2 on a Samsung Galaxy S23 with Turnip 27.0.0-R2 and Qualcomm's driver. Melatonin on a Samsung Galaxy S20 FE with Turnip. Outer Wilds and Burnout Paradise Remastered on a Retroid Pocket G2.
+
+0.2.0 also adds SONIC X SHADOW GENERATIONS (1.1.0), one card for both of its games: Shadow Generations was played on an AYN Thor with Turnip 27.0.0-R2 through Space Colony ARK, its frame rate from 20 to 120 at full game speed, and its game select starts Sonic Generations, which reached its title screen at the game's own 30 fps; holding B there goes back to Shadow Generations. Qualcomm's own driver was not tried.
+
+0.2.0 also adds FINAL FANTASY TACTICS - The Ivalice Chronicles (update 1.5.0) and INAZUMA ELEVEN: Victory Road (7.0.0), both played on an AYN Thor with Turnip 27.0.0-R2: FINAL FANTASY TACTICS through the first battle turn at Orbonne at 59.5 fps, at the game's own 60 (it counts frames, so a lower cap slows it down); INAZUMA ELEVEN: Victory Road into its school scenes at 57-59 fps, with its frame rate from 20 to 120; its 3D scenes draw at the right brightness on every phone without an option. Qualcomm's own driver was not tried for either.
+
+0.2.0 also adds Professor Layton and the New World of Steam (update 1.0.1), the first Unreal Engine 5.8.1 game here, played on an AYN Thor with Turnip 27.0.0-R2 from a new save through the title and New Game into the opening of Chapter 1, at 59 fps in the opening; it steps by elapsed time (its game speed checked the same at 30 and 60), with 30 as the default, as on the Switch. Qualcomm's own driver was not tried.
+
+0.2.0 also adds Brotato (1.1.14.5a), Iconoclasts (1.15p), Inscryption (1.41.2) and Is This Seat Taken? (1.0.1), each played on an AYN Odin 2 with Turnip 27.0.0-R2 and Qualcomm's own driver; Crash Bandicoot 4: It's About Time (1.2) and Story of Seasons: A Wonderful Life (1.0.2), played on an AYN Thor with Turnip 27.0.0-R2 (Crash Bandicoot 4 plays on Turnip only: Qualcomm's own driver crashes, #2262); and Ori and the Blind Forest: Definitive Edition (1.0.2), played on a Snapdragon 8 Gen 3 phone with Turnip 27.0.0-R2. All seven run at the game's own frame rate (Game owned).
+
+0.2.0 also adds eleven games whose profiles were already in the repository and now have Android runs behind them: Persona 4 Golden (1.0.2), Mario + Rabbids Kingdom Battle (1.9.589692), Rhythm Heaven Groove (1.0.0), Donkey Kong Country: Tropical Freeze (1.0.2), Mario vs. Donkey Kong (1.0.1), Monster Hunter Rise (16.0.2), DRAGON QUEST I & II HD-2D Remake (1.0.2), Mario Tennis Aces (3.1.0), Batman: Arkham Asylum (1.0.0), The Legend of Heroes: Trails beyond the Horizon (1.0.6) and AO Tennis 2 (1.7.0). Use Turnip for Monster Hunter Rise, DRAGON QUEST I & II HD-2D Remake, Mario Tennis Aces and Trails beyond the Horizon: Qualcomm's own driver hangs, overexposes the picture, crashes or draws tree shadows as squares in them. AO Tennis 2 hung once in a cutscene in testing.
+
+0.2.0 also adds BioShock Infinite: The Complete Edition (update 1.0.1), Red Dead Redemption (1.0.7), NBA 2K26 (1.03), Tales of Eternia Remastered (2.1.0), Borderlands 3 Ultimate Edition (1.0.3), and Kingdom Hearts Final Mix and Kingdom Hearts II Final Mix (1.0.0, programs 1 and 3 of Kingdom Hearts HD 1.5+2.5 ReMIX), each played by its contributor on an Adreno handheld with Turnip; their notes under `dm/games/<title ID>/README.md` have the runs.
+
 The 0.1.5 verification build was checked on an AYN Thor with Turnip v26.2.0 R5. Demon Slayer 2 reached the playable rooftop fight against Daki at about 30 fps. Tears of the Kingdom reached the opening cave and responded to movement. Kirby and the Forgotten Land prepared all 418 pipeline keys on its first launch, then reused the cache on relaunch. The other six additions have earlier, game-specific device checks.
 
 Settings › **About** › **Games** lists the games of the app you have installed, each with the version it builds.
@@ -501,7 +516,7 @@ Games take the handheld's own buttons and sticks, external controllers and on-sc
 
 Most supported games run at 60 fps on the Thor. A few games that are 30 on the Switch run at 60 here because the app changes the game's frame step, for example Octopath Traveler 0 and Pokémon Sword. Some games lower their own rate in heavy scenes. The speed settings are **Frame rate cap**, **Hold 60 fps** and **Full game speed**.
 
-**Frame rate cap** lists only the caps the game can hold. A cap above the highest refresh rate of your screen shows greyed out and says why; a cap you saved before stays saved and runs at the screen's rate. Some picks apply at the game's next start, and the row says so.
+**Frame rate cap** lists only the caps the game can hold. Before a game's first run, caps the app cannot confirm yet show greyed out with "unknown until the first run"; they open up once the game has run. A cap above the highest refresh rate of your screen shows greyed out and says why; a cap you saved before stays saved and runs at the screen's rate. Some picks apply at the game's next start, and the row says so.
 
 Games that used to start at their own rate (**Game owned**) until you picked a cap now start at **60 fps**, or 30 where the game has no 60. This covers, among others, Star Ocean The Second Story R, Hogwarts Legacy, Kirby and the Forgotten Land, Diablo III and Yoshi's Crafted World. **Game owned** is still in the list, and a cap you picked before stays.
 
@@ -513,7 +528,7 @@ The count on Settings › **About**. A peanut cracks open each time you tap one 
 
 ### How do I find a setting?
 
-Settings has ten sections: Library, Console, Graphics, Controls, Screens, Users, App, Help, Developer and About. On a wide screen such as the AYN Thor they are listed on the left; on a tablet they are tiles across the screen (tap one, Back returns to the tiles); on a phone the button with three lines opens the list. The search button at the top of each section finds a row in any section by its name, a word of what it does or its value, and the matching switches of Advanced. Tap a result to go to it.
+Settings has ten sections: Library, Console, Graphics, Controls, Screens, Users, App, Help, Developer and About. On a wide screen such as the AYN Thor they are listed on the left; on a tablet they are tiles across the screen, and on a phone held upright Settings opens on cards of them that say what each is set to now (how many games there are, the graphics driver and frame rate cap, the theme, whether the keys and the firmware are in, who plays), with About at the top and Developer at the end; tap one, and Back returns to the tiles or the cards, then to Home. The search button at the top of each section finds a row in any section by its name, a word of what it does or its value, and the matching switches of Advanced. Tap a result to go to it.
 
 ### Is there frame generation or upscaling?
 

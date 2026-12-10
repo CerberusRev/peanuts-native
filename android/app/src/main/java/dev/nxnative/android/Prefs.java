@@ -80,7 +80,9 @@ final class Prefs {
     static void padFirst(Context c, String key) { of(c).edit().putString("pad_first", key == null ? "" : key).commit(); }
 
     /** Button mapping (PadMap, DM_PAD_MAP): Settings' default ("" = none: the host's default), then each game's own (unset = Settings'; "" = none for this game) */
-    static String padMap(Context c) { return of(c).getString("pad_map", !BuildConfig.NX_PEANUTS_ID.isEmpty() ? PEANUTS_PAD_MAP : ""); }   // PEANUTS: a Peanuts build, whatever its -PnxAppId
+    static String padMap(Context c) { return of(c).getString("pad_map", appPadMap()); }
+    /** PEANUTS: the app's own default Button mapping, before the player changes it: PEANUTS_PAD_MAP in a Peanuts build, whatever its -PnxAppId; "" elsewhere */
+    static String appPadMap() { return !BuildConfig.NX_PEANUTS_ID.isEmpty() ? PEANUTS_PAD_MAP : ""; }
     /** PEANUTS: the Peanuts app's default Button mapping: the face buttons by name (A=A, B=B, X=X, Y=Y), i.e. A/B and X/Y swapped from the positional default; the editor changes it */
     static final String PEANUTS_PAD_MAP = "BUTTON_A=A,BUTTON_B=B,BUTTON_X=X,BUTTON_Y=Y";
     static void padMapDefault(Context c, String spec) { of(c).edit().putString("pad_map", spec == null ? "" : spec).commit(); }
@@ -157,15 +159,27 @@ final class Prefs {
     }
     /**
      * The caps the game's Frame rate cap row enables, as stored values: a limited game's paceOffered, else the fps_target list's (FrameRateCaps.targetCaps) from the rates the
-     * host said it holds. liveRates: the host's answer while the game runs (Native.fpsCapStatus), -1 for none: the last run's (hostRates), or the profile's alone before a run.
-     * Game settings, the in-game panel, the stats page and adb (dev.peanuts.ctl) all take it, so they enable the same caps
+     * host holds (rates). Game settings, the in-game panel, the stats page and adb (dev.peanuts.ctl) all take it, so they enable the same caps
      */
     static int[] offeredCaps(Context c, String titleId, int liveRates) {
         if (limited(titleId)) return paceOffered(c, titleId);
-        int rates = liveRates >= 0 ? liveRates : ownRate(c, titleId) ? 0 : hostRates(c, titleId);
-        return FrameRateCaps.targetCaps(Profile.of(titleId), rates);
+        return FrameRateCaps.targetCaps(Profile.of(titleId), rates(c, titleId, liveRates));
     }
     static int[] offeredCaps(Context c, String titleId) { return offeredCaps(c, titleId, -1); }
+    /** The rates the host holds for a game on the fps_target list (FrameRateCaps.rateBit mask): liveRates, its answer while the game runs (Native.fpsCapStatus), -1 for none;
+     *  else the last run's (hostRates); else, before a first run, what it will hold by the game's pack (startRates). -1: unknown until the first run */
+    static int rates(Context c, String titleId, int liveRates) {
+        int r = liveRates >= 0 ? liveRates : ownRate(c, titleId) ? 0 : hostRates(c, titleId);
+        return r >= 0 ? r : startRates(c, titleId);
+    }
+    /** FrameRateCaps.startRates by the pack of the game's card played last (its main.fixups.tsv, a few header lines), the profile alone without one */
+    static int startRates(Context c, String titleId) {
+        Game last = null;
+        for (Game g : Game.load(c)) if (g.titleId.equalsIgnoreCase(titleId) && (last == null || g.used > last.used)) last = g;
+        java.util.Map<String, String> fixups = null;
+        try { if (last != null) fixups = dev.peanuts.mods.MncfMain.header(new java.io.File(last.packDir, "main.fixups.tsv")); } catch (java.io.IOException e) { fixups = null; }   // not prepared yet
+        return FrameRateCaps.startRates(Profile.of(titleId), fixups);
+    }
     /** The host's rates mask from the game's last run (GameActivity.noteOwnRate, the panel), -1 before one: it adds 40 and 45 for an Unreal game whose t.MaxFPS the rewriter
      *  found, which the profile alone cannot say */
     static int hostRates(Context c, String titleId) { return limited(titleId) ? -1 : of(c).getInt(gameKey("host_rates", titleId), -1); }
