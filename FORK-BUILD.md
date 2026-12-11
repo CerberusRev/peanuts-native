@@ -1,4 +1,4 @@
-# Peanuts Native Fork 0.2.0
+# Peanuts Native VN Fork 0.2.0
 
 This release is based on upstream `v0.2.0-1` (`24f42e1b`). It includes 238 title profiles, 40 of them added by the fork. The production package is `dev.nxnative.android.peanutsfork`, with version name `0.2.0` and version code `200000`.
 
@@ -23,7 +23,7 @@ Set `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, and `NX_SIGN_PASS` in the build environmen
 ```powershell
 Set-Location .\android\app
 .\gradlew.bat --no-daemon apk -PnxApp=peanuts -PnxRelease=true -PnxAppId=peanutsfork `
-    '-PnxLabel=Peanuts Native Fork' '-PnxVersion=0.2.0' '-PnxVersionCode=200000' `
+    '-PnxLabel=Peanuts Native VN Fork' '-PnxVersion=0.2.0' '-PnxVersionCode=200000' `
     -PnxPackEngine=native -PnxGenericHost=true -PnxKits=bundled -PnxModKits=false -PnxAmiiboArt=false `
     '-PnxKitsRepo=CerberusRev/peanuts-native' "-PnxKitsKey=$kitKey" "-PnxGames=$profiles" "-PnxPackStage=$stage"
 ```

@@ -16,6 +16,7 @@ import android.graphics.Shader;
 import android.os.SystemClock;
 import android.view.View;
 
+import dev.nxnative.android.R;
 import dev.peanuts.PeanutsPrefs;
 
 import java.util.Random;
@@ -40,6 +41,10 @@ public final class Backdrop {
     public static boolean draw(View v, Canvas c) {
         String k = Themes.current(v.getContext());
         if (Themes.CLASSIC.equals(k)) return false;
+        if (Themes.solidBackground(k)) {
+            c.drawColor(PUi.col(v.getContext(), R.color.bn_bg));
+            return true;
+        }
         SHOWN.add(v);
         int w = v.getWidth(), h = v.getHeight();
         if (w == 0 || h == 0) return true;
@@ -109,7 +114,6 @@ public final class Backdrop {
             case Themes.CONTOURS: contours(c, fw, fh); break;
             case Themes.HORIZON: horizon(c, fw, fh, hz, t); break;
             case Themes.PAPER: paper(c, ox, oy, vw, vh, d); break;
-            case Themes.BLACK: FILL.setColor(0xFF000000); c.drawRect(ox, oy, ox + vw, oy + vh, FILL); break;
             case Themes.MONO: mono(c, ox, oy, fw, fh, vw, vh, d, t); break;
             case Themes.FROST: frost(c, ox, oy, fw, fh, vw, vh, d, t); break;
             case Themes.IRIDESCENT: iridescent(c, ox, oy, fw, fh, vw, vh, d, t); break;

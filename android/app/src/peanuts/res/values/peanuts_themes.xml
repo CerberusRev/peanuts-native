@@ -58,6 +58,97 @@
         <item name="pnWarnTint">#FF2B2311</item>
     </style>
 
+    <!-- Flat palettes for the VN Fork -->
+    <style name="PeanutsColors.Dark" parent="">
+        <item name="pnBg">#FF111318</item>
+        <item name="pnCard">#FF1B1E25</item>
+        <item name="pnCardStroke">#FF363C48</item>
+        <item name="pnTint">#FF272C36</item>
+        <item name="pnBanana">#FFD6DCE8</item>
+        <item name="pnBananaDeep">#FFB7C1D2</item>
+        <item name="pnOnBanana">#FF171C25</item>
+        <item name="pnText">#FFF2F4FA</item>
+        <item name="pnText2">#FFB7C0D0</item>
+        <item name="pnAccent">#FFD6DCE8</item>
+        <item name="pnLeaf">#FF8DD8AD</item>
+        <item name="pnOnLeaf">#FF12291B</item>
+        <item name="pnDanger">#FFFFA195</item>
+        <item name="pnDangerTint">#FF382324</item>
+        <item name="pnWarnTint">#FF382F1E</item>
+    </style>
+
+    <style name="PeanutsColors.BlackBlue" parent="">
+        <item name="pnBg">#FF000000</item>
+        <item name="pnCard">#FF0D1624</item>
+        <item name="pnCardStroke">#FF2A3B55</item>
+        <item name="pnTint">#FF19283D</item>
+        <item name="pnBanana">#FF8DBDFF</item>
+        <item name="pnBananaDeep">#FF6A9DEE</item>
+        <item name="pnOnBanana">#FF0C1B33</item>
+        <item name="pnText">#FFF0F6FF</item>
+        <item name="pnText2">#FFA9BCD7</item>
+        <item name="pnAccent">#FF8DBDFF</item>
+        <item name="pnLeaf">#FF82DBAB</item>
+        <item name="pnOnLeaf">#FF0B2A1A</item>
+        <item name="pnDanger">#FFFF9892</item>
+        <item name="pnDangerTint">#FF382024</item>
+        <item name="pnWarnTint">#FF302A1C</item>
+    </style>
+
+    <style name="PeanutsColors.Sapphire" parent="">
+        <item name="pnBg">#FF09142A</item>
+        <item name="pnCard">#FF131F3A</item>
+        <item name="pnCardStroke">#FF34476B</item>
+        <item name="pnTint">#FF223153</item>
+        <item name="pnBanana">#FF83DCEB</item>
+        <item name="pnBananaDeep">#FF58BCCC</item>
+        <item name="pnOnBanana">#FF0B293B</item>
+        <item name="pnText">#FFEAF4FF</item>
+        <item name="pnText2">#FFA9BFDC</item>
+        <item name="pnAccent">#FF83DCEB</item>
+        <item name="pnLeaf">#FF84DBAB</item>
+        <item name="pnOnLeaf">#FF0B2A1A</item>
+        <item name="pnDanger">#FFFFA49F</item>
+        <item name="pnDangerTint">#FF3A2533</item>
+        <item name="pnWarnTint">#FF343023</item>
+    </style>
+
+    <style name="PeanutsColors.Lavender" parent="">
+        <item name="pnBg">#FF1A1426</item>
+        <item name="pnCard">#FF251C34</item>
+        <item name="pnCardStroke">#FF443655</item>
+        <item name="pnTint">#FF322746</item>
+        <item name="pnBanana">#FFC8B1FF</item>
+        <item name="pnBananaDeep">#FFA891EA</item>
+        <item name="pnOnBanana">#FF201533</item>
+        <item name="pnText">#FFF6EFFF</item>
+        <item name="pnText2">#FFC4B5D6</item>
+        <item name="pnAccent">#FFC8B1FF</item>
+        <item name="pnLeaf">#FF9BDDB4</item>
+        <item name="pnOnLeaf">#FF152819</item>
+        <item name="pnDanger">#FFFFA5A1</item>
+        <item name="pnDangerTint">#FF3D252F</item>
+        <item name="pnWarnTint">#FF383022</item>
+    </style>
+
+    <style name="PeanutsColors.Rose" parent="">
+        <item name="pnBg">#FF21121B</item>
+        <item name="pnCard">#FF301B29</item>
+        <item name="pnCardStroke">#FF533548</item>
+        <item name="pnTint">#FF432739</item>
+        <item name="pnBanana">#FFFFACCB</item>
+        <item name="pnBananaDeep">#FFE986AC</item>
+        <item name="pnOnBanana">#FF331424</item>
+        <item name="pnText">#FFFFF0F5</item>
+        <item name="pnText2">#FFD5B5C5</item>
+        <item name="pnAccent">#FFFFACCB</item>
+        <item name="pnLeaf">#FF9BDBAF</item>
+        <item name="pnOnLeaf">#FF162A1C</item>
+        <item name="pnDanger">#FFFFA491</item>
+        <item name="pnDangerTint">#FF47262C</item>
+        <item name="pnWarnTint">#FF3D2D22</item>
+    </style>
+
     <!-- Night teal, violet buttons so Ready's green never reads as the accent -->
     <style name="PeanutsColors.Aurora" parent="">
         <item name="pnBg">#FF071219</item>

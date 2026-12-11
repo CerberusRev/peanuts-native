@@ -24,8 +24,9 @@ public final class Themes {
 
     public static final String CLASSIC = "classic", BLACK = "black", AURORA = "aurora", CONTOURS = "contours", HORIZON = "horizon", PAPER = "paper",
             MONO = "mono", FROST = "frost", IRIDESCENT = "iridescent", GLASS = "glass", GAMEART = "gameart", CUSTOM = "custom", WINTER = "winter";
+    static final String DARK = "dark", BLACK_BLUE = "blackblue", SAPPHIRE = "sapphire", LAVENDER = "lavender", ROSE = "rose";
     /** In the order the Theme page shows them */
-    public static final String[] ALL = {CLASSIC, BLACK, AURORA, CONTOURS, HORIZON, PAPER, MONO, FROST, IRIDESCENT, GLASS, GAMEART, CUSTOM};
+    public static final String[] ALL = {CLASSIC, DARK, BLACK, BLACK_BLUE, SAPPHIRE, LAVENDER, ROSE, AURORA, CONTOURS, HORIZON, PAPER, MONO, FROST, IRIDESCENT, GLASS, GAMEART, CUSTOM};
     /** Limited themes: on the Theme page (first) only once a file unlocked them (ThemeUnlock, Winter) */
     static final String[] LIMITED = {WINTER};
 
@@ -79,6 +80,11 @@ public final class Themes {
     public static String name(String k) {
         switch (known(k)) {
             case BLACK: return "Black";
+            case DARK: return "Dark";
+            case BLACK_BLUE: return "Black & Blue";
+            case SAPPHIRE: return "Sapphire";
+            case LAVENDER: return "Lavender";
+            case ROSE: return "Rose";
             case AURORA: return "Aurora";
             case CONTOURS: return "Contours";
             case HORIZON: return "Horizon";
@@ -98,6 +104,11 @@ public final class Themes {
     public static String line(String k) {
         switch (known(k)) {
             case BLACK: return "True black, and nothing moves.";
+            case DARK: return "Charcoal surfaces and silver controls.";
+            case BLACK_BLUE: return "True black with cool blue highlights.";
+            case SAPPHIRE: return "Deep navy with cyan highlights.";
+            case LAVENDER: return "Dark plum with lavender highlights.";
+            case ROSE: return "Dark burgundy with soft pink highlights.";
             case AURORA: return "Northern lights moving slowly over both screens.";
             case CONTOURS: return "The lines of a map, standing still.";
             case HORIZON: return "Sky above, hills below. Small stars drift slowly.";
@@ -121,15 +132,21 @@ public final class Themes {
         return CLASSIC;
     }
 
-    /** Whether a theme has a background glass can bend (Theme page › Glass): every one but Classic (its peanuts are drawn apart) and Black */
-    public static boolean bends(String k) { return !CLASSIC.equals(k) && !BLACK.equals(k); }
+    /** Whether the theme uses a solid background colour without an animated field. */
+    static boolean solidBackground(String k) {
+        return BLACK.equals(k) || DARK.equals(k) || BLACK_BLUE.equals(k) || SAPPHIRE.equals(k) || LAVENDER.equals(k) || ROSE.equals(k);
+    }
+
+    /** Glass bends the themes that paint a field in Backdrop. */
+    public static boolean bends(String k) { return !CLASSIC.equals(k) && !solidBackground(k); }
 
     /** Whether the theme's ground is light whatever Android's dark mode says: Paper, Liquid frost, and Custom on its Light ground */
     public static boolean light(Context c, String k) { return PAPER.equals(k) || FROST.equals(k) || CUSTOM.equals(k) && CustomTheme.light(c); }
 
-    /** The theme's PeanutsColors style name (its name on screen, but for the two whose name has a space and the one named for its look) */
+    /** The theme's PeanutsColors style name. */
     static String style(String k) {
         switch (known(k)) {
+            case BLACK_BLUE: return "BlackBlue";
             case GAMEART: return "GameArt";
             case FROST: return "Frost";
             case GLASS: return "Glass";
@@ -167,7 +184,9 @@ public final class Themes {
 
     private static int markOf(Context c) {
         String k = current(c);
-        return CLASSIC.equals(k) ? 0 : id(c, "pn_icon_" + k, "drawable");
+        if (CLASSIC.equals(k)) return 0;
+        String mark = solidBackground(k) && !BLACK.equals(k) ? "palette" : k;
+        return id(c, "pn_icon_" + mark, "drawable");
     }
 
     // ---- Putting it on a theme ----

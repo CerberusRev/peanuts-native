@@ -66,7 +66,8 @@ class ThemeColours(unittest.TestCase):
         declared = set(re.findall(r'<attr name="(pn[A-Za-z0-9]+)" format="color" />', THEMES_XML.read_text(encoding='utf-8')))
         self.assertEqual(declared, attrs)
         s = styles()
-        self.assertEqual(sorted(s), sorted(['Classic', 'Black', 'Aurora', 'Contours', 'Horizon', 'Paper', 'Monochrome', 'Frost', 'Iridescent', 'Glass', 'GameArt', 'Winter']))
+        self.assertEqual(set(s), {'Classic', 'Black', 'Aurora', 'Contours', 'Horizon', 'Paper', 'Monochrome', 'Frost', 'Iridescent', 'Glass', 'GameArt', 'Winter',
+                                  'Dark', 'BlackBlue', 'Sapphire', 'Lavender', 'Rose'})
         for name, items in s.items():
             self.assertEqual(set(items), attrs, name)
 
@@ -95,12 +96,15 @@ class ThemeColours(unittest.TestCase):
         keys = re.findall(r'(\w+) = "([a-z]+)"', java.split('ALL')[0])
         names = {'classic': 'Classic', 'black': 'Black', 'aurora': 'Aurora', 'contours': 'Contours', 'horizon': 'Horizon', 'paper': 'Paper',
                  'mono': 'Monochrome', 'frost': 'Liquid frost', 'iridescent': 'Iridescent', 'glass': 'Lens', 'gameart': 'Game art', 'custom': 'Custom',
-                 'winter': 'Winter'}
+                 'winter': 'Winter', 'dark': 'Dark', 'blackblue': 'Black & Blue', 'sapphire': 'Sapphire', 'lavender': 'Lavender', 'rose': 'Rose'}
+        solid_palettes = {'dark', 'blackblue', 'sapphire', 'lavender', 'rose'}
         self.assertEqual(sorted(v for _, v in keys), sorted(names))
         for k, n in names.items():
             self.assertIn('return "%s";' % n, java) if k != 'classic' else None
             if k != 'classic':
-                self.assertTrue((RES / 'drawable' / ('pn_icon_%s.xml' % k)).is_file(), k)
+                mark = 'palette' if k in solid_palettes else k
+                self.assertTrue((RES / 'drawable' / ('pn_icon_%s.xml' % mark)).is_file(), k)
+        self.assertEqual(styles()['BlackBlue']['pnBg'], '#FF000000')
 
 
 class Readable(unittest.TestCase):
@@ -328,7 +332,7 @@ class StartFrame(unittest.TestCase):
 
     def keys(self):
         """Themes' constants, name to key"""
-        return dict(re.findall(r'\b([A-Z]+) = "([a-z]+)"', THEMES_JAVA.read_text(encoding='utf-8')))
+        return dict(re.findall(r'\b([A-Z_]+) = "([a-z]+)"', THEMES_JAVA.read_text(encoding='utf-8')))
 
     def themes(self):
         java = THEMES_JAVA.read_text(encoding='utf-8')
@@ -403,7 +407,9 @@ class Parts(unittest.TestCase):
         prefs = (APP / 'main/java/dev/peanuts/PeanutsPrefs.java').read_text(encoding='utf-8')
         self.assertIn('public static boolean glassPanels(Context c) { return of(c).getBoolean("glass_panels", false); }', prefs)
         themes = THEMES_JAVA.read_text(encoding='utf-8')
-        self.assertIn('public static boolean bends(String k) { return !CLASSIC.equals(k) && !BLACK.equals(k); }', themes)
+        self.assertIn('public static boolean bends(String k) { return !CLASSIC.equals(k) && !solidBackground(k); }', themes)
+        solid = re.search(r'static boolean solidBackground\(String k\) \{([^}]+)\}', themes).group(1)
+        self.assertEqual(set(re.findall(r'\b([A-Z_]+)\.equals\(k\)', solid)), {'BLACK', 'DARK', 'BLACK_BLUE', 'SAPPHIRE', 'LAVENDER', 'ROSE'})
         self.assertIn('if (GLASS.equals(k) && !PeanutsPrefs.glassPanelsSet(c)) PeanutsPrefs.glassPanels(c, true);', themes)
         java = self.src('CustomTheme.java')
         self.assertIn('static final String[] PANELS = {"solid", "frost", "glass"}, CORNERS = {"standard", "round", "square"}, FOCUSES = {"frame", "glide"};', java)

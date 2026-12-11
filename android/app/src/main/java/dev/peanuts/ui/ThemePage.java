@@ -468,7 +468,9 @@ public final class ThemePage extends Activity {
                 for (int y = -s / 3, row = 0; y < h; y += s, row++)
                     for (int x = (row % 2) * s / 2 - s / 3; x < w; x += s) { peanut.setBounds(x, y, x + s, y + s); peanut.draw(c); }
                 c.restoreToCount(layer);
-            } else Backdrop.paint(c, getContext(), key, 0, 0, vw, vh, vh * 0.62f, vw, vh, d, 0);
+            } else if (!Themes.solidBackground(key)) {
+                Backdrop.paint(c, getContext(), key, 0, 0, vw, vh, vh * 0.62f, vw, vh, d, 0);
+            }
             float u = d;
             p.setColor(text);
             p.setAlpha(220);

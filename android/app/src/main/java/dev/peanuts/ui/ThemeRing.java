@@ -118,8 +118,8 @@ final class ThemeRing {
                     p.setAlpha(alpha);
                     stroke(c, cx, cy, r, 3);
                     break;
-                default:   // Black and Game art
-                    p.setColor(0xFFFFD43B);
+                default:
+                    p.setColor(accent);
                     p.setAlpha(alpha);
                     stroke(c, cx, cy, r, 2);
                     break;

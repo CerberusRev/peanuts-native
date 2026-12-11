@@ -603,7 +603,7 @@ tasks.named('preBuild') { dependsOn nxAdvanced }
 
 // Copy the canonical license texts and Android notices into the APK.
 def nxLicenseAssets = tasks.register('nxLicenseAssets', Sync) {
-    from(new File(repo, 'LICENSE')) { rename { 'GPL-3.0.txt' } }
+    from(new File(repo, 'dm/gfx/vk_android/lsfg/COPYING')) { rename { 'GPL-3.0.txt' } }
     from(new File(repo, 'LICENSES/MIT.txt'))
     from(new File(repo, 'android/NOTICE.md')) { rename { 'ANDROID-NOTICE.md' } }
     into layout.buildDirectory.dir('generated/nxlicenses/assets/licenses')
