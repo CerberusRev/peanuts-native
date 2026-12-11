@@ -1,0 +1,35 @@
+# Provisional Peanuts Native profile. Memory values come from the executable survey.
+# GRISAIA PHANTOM TRIGGER 5.5, 1.0.0 (v0), Nintendo SDK 10.8.2.
+
+# ---- Identity ----
+title_id	0100CAF013AE6000
+program_id	0100CAF013AE6000
+
+# ---- App ----
+name	GRISAIA PHANTOM TRIGGER 5.5
+ipa	GRISAIAPHANTOMTRIGGER55.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.0.0	main=2f7ff74d529000c38f6d7d0c56b5c9f8	subsdk0=9fafcfc111ed558a5234bd724befef48	sdk=0617f669301f922a811886048dd7b41a
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	SHADER.PAK
+zip_store	.pak:.webm:.metallib
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB − 524 MB of bss (counted as used memory): a 2816 MB heap region
+mem_reserve	0xe0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/SHADER.PAK=shader
+shader_note	GRISAIA PHANTOM TRIGGER 5.5 shaders

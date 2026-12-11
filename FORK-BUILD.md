@@ -2,7 +2,9 @@
 
 For version code 10001 with downloadable kits, see [FORK-REMOTE.md](FORK-REMOTE.md).
 
-The full APK uses `dev.nxnative.android.peanutsfork`, version code 10007, and bundles the 184 profiles and game build kits in `FORK-PROFILES.txt`.
+The full APK at tag `fork-v0.1.2.1` uses `dev.nxnative.android.peanutsfork`, version code 10007, and bundles the 184 profiles and game build kits in the tagged `FORK-PROFILES.txt`.
+
+The Grisaia build keeps the same application ID and uses the extended list of 193 profiles. To reproduce that build, use this branch's `FORK-PROFILES.txt` and pass `-PnxVersion=0.1.2.1-grisaia` and `-PnxVersionCode=10008` in the command below.
 
 ## Build inputs
 

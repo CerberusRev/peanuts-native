@@ -136,6 +136,14 @@ One row per profile; the notes are each profile's `README.md`.
 | [Fire Emblem Fortune's Weave](04007EF01F8AE000/README.md) | `04007EF01F8AE000` | v131072 (Switch 2) | 22.2.0 (Ounce) | Intelligent Systems' engine, NintendoWare | NVN2 |
 | [Fire Emblem: Three Houses](010055D009F78000/README.md) | `010055D009F78000` | 1.2.0 | 6.5.0 | Koei Tecmo's KTGL | NVN |
 | [Ghost Trick: Phantom Detective](010029B018432000/README.md) | `010029B018432000` | 1.0.0 (base) | 13.3.0 | Capcom's RE Engine, Wwise | NVN |
+| [Grisaia Phantom Trigger 01 & 02](01009D7011B02000/README.md) | `01009D7011B02000` | 1.0.1 | 9.5.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 03](01005250123B8000/README.md) | `01005250123B8000` | 1.0.0 | 9.5.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 04](0100D970123BA000/README.md) | `0100D970123BA000` | 1.0.1 | 9.5.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 05](01002330123BC000/README.md) | `01002330123BC000` | 1.0.0 | 9.5.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 5.5](0100CAF013AE6000/README.md) | `0100CAF013AE6000` | 1.0.0 | 10.8.2 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 06](0100240013AE8000/README.md) | `0100240013AE8000` | 1.0.0 | 10.8.2 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 07](01002EF014DA2000/README.md) | `01002EF014DA2000` | 1.0.0 | 14.3.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 08](0100C38019CE4000/README.md) | `0100C38019CE4000` | 1.0.0 | 14.3.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
 | [GrimGrimoire OnceMore](0100189018E56000/README.md) | `0100189018E56000` | 1.0.0 | 13.3.0 | Vanillaware's own, CRIWARE | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Hades](0100535012974000/README.md) | `0100535012974000` | 1.0.38233 | 9.3.0 | Supergiant Games' engine (The Forge) | Vulkan |
 | [Hades II](0100A00019DE0000/README.md) | `0100A00019DE0000` | base game | 19.3.9 | Supergiant Games' engine | NVN |
@@ -290,6 +298,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Team Sonic Racing](010092B0091D0000/README.md) | `010092B0091D0000` | 1.0.3 | 5.6.0 | Sumo Digital's engine, Wwise | NVN |
 | [Tetris Effect: Connected](0100DE501433A000/README.md) | `0100DE501433A000` | 2.0.2.2 | 13.3.2 | Unreal Engine 4 (IoStore), Wwise | NVN <!-- PEANUTS: Peanuts-only profile; runs on Turnip, system driver untested --> |
 | [The Binding of Isaac: Afterbirth+](010021C000B6A000/README.md) | `010021C000B6A000` | 1.7.9b | 13.3.5 | Nicalis' KAGE engine, shaders compiled at run time (GLSLC) | NVN <!-- PEANUTS: Peanuts-only profile --> |
+| [The Grisaia Trilogy](01003B300E4AA000/README.md) | `01003B300E4AA000` | 1.0.2 | 8.3.2 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
 | [The Great Ace Attorney Chronicles](010036E00FB20000/README.md) | `010036E00FB20000` | 1.0.0 (base) | 10.4.1 | Capcom's MT Framework | NVN |
 | [The Hundred Line -Last Defense Academy-](010093C0215B4000/README.md) | `010093C0215B4000` | 1.2.1 (plays: title, story and the first battle on a Retroid Pocket Nova, Turnip T30) | 18.3.2 | Media.Vision's engine (MVGL archives), CRIWARE | NVN <!-- PEANUTS: a profile of this fork, packed on a PC, checked on one device only --> |
 | [THE HOUSE OF THE DEAD: Remake](010088401495E000/README.md) | `010088401495E000` | 1.1.0 | 13.3.2 | Unity 2020.3.25f1 IL2CPP, FMOD | NVN <!-- PEANUTS: Peanuts-only profile --> |
