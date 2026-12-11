@@ -1,4 +1,4 @@
-<h1 align="center">Peanuts Native</h1>
+<h1 align="center">Peanuts Native VN Fork</h1>
 
 <p align="center">
   Nintendo Switch games running natively on Android dual-screen handhelds, with a live companion on the second screen.
@@ -15,7 +15,7 @@
 </div>
 
 > [!NOTE]
-> Peanuts Native is in development. The current release is on the [releases page](https://github.com/igawa6/peanuts-native/releases). It is not affiliated with Nintendo.
+> Peanuts Native VN Fork builds on the Peanuts Native project. It is not affiliated with Nintendo. [VN Fork releases](https://github.com/CerberusRev/peanuts-native/releases) · [Upstream Peanuts Native](https://github.com/igawa6/peanuts-native)
 
 ## Contents <!-- PEANUTS -->
 
@@ -34,9 +34,13 @@ too.
 
 ## Supported games
 
+The VN Fork APK bundles 238 title profiles, including 40 fork additions. The full in-app catalog is under Settings → About → Games. [Fork profile IDs](FORK-PROFILES.txt)
+
+The table below covers the upstream game selection.
+
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-Peanuts Native 0.2.0 includes 197 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.2.0.2 includes 197 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
