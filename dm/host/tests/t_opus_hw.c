@@ -25,6 +25,8 @@ int hle_signal_system_event_binding(uint64_t binding) { (void)binding; signals++
 // The software decoder stand-in: the state as the sdk writes it; each call records the state it was given
 typedef struct { void *work0, *work8; size_t size; int rate, ch; } soft_state;
 static const void *last_reset, *last_fini; static int resets, finis;
+static const void *last_method_fini;
+static void s_method_fini(void *obj) { last_method_fini = obj; }
 static size_t s_wsize(int rate, int ch) { (void)rate; return 0x100 * (size_t)ch; }
 static int s_init(void *st, int rate, int ch, void *buf, size_t size) { soft_state *s = st; s->work0 = s->work8 = buf; s->size = size; s->rate = rate; s->ch = ch; memset(buf, 0x5a, size); return 0; }
 static void s_fini(void *st) { last_fini = st; finis++; }
@@ -76,6 +78,9 @@ static void plain_case(const char *mod) {
             h_codec_HwOpusReset(d3);
             CHECK(h_codec_HwOpusRate(d3) == 0 && h_codec_HwOpusCh(d3) == 0, "its reset, rate and channels answer without a state");
             CHECK(h_codec_HwOpusInit(d1, 44100, 2, work, sizeof work, 0) == 8 && !objmap_get(d1), "a working decoder initialized again and refused: forgotten, not kept without a state");
+            CHECK(h_codec_HwOpusInit(d1 + 8, 48000, 2, work, sizeof work, 0) == 0 && popus_of(d1 + 8), "mixed interface: the embedded decoder uses the game's libopus");
+            h_codec_HwOpusFiniMethod(d1);
+            CHECK(!objmap_get(d1 + 8) && !last_method_fini, "mixed interface: the method frees the game's libopus state");
         }
         h_codec_HwOpusFini(d1);
         _exit(fails != 0);
@@ -89,6 +94,7 @@ void *guest_sym(const char *name) {
         {"_ZN2nn5codec28GetOpusDecoderWorkBufferSizeEii", s_wsize},
         {"_ZN2nn5codec21InitializeOpusDecoderEPNS0_15OpusDecoderTypeEiiPvm", s_init},
         {"_ZN2nn5codec19FinalizeOpusDecoderEPNS0_15OpusDecoderTypeE", s_fini},
+        {"_ZN2nn5codec19HardwareOpusDecoder8FinalizeEv", s_method_fini},
         {"_ZN2nn5codec16ResetOpusDecoderEPNS0_15OpusDecoderTypeE", s_reset},
         {"_ZN2nn5codec24GetOpusDecoderSampleRateEPKNS0_15OpusDecoderTypeE", s_rate},
         {"_ZN2nn5codec26GetOpusDecoderChannelCountEPKNS0_15OpusDecoderTypeE", s_ch},
@@ -116,6 +122,16 @@ int main(void) {
     CHECK(h_codec_HwOpusDecode(game_dec, &used, &samples, pcm, sizeof pcm, pkt, sizeof pkt) == 0 && samples == 960 && pcm[0] == 1000, "older interface: decodes after Reset");
     h_codec_HwOpusFini(game_dec);
     CHECK(finis == 1 && last_fini == state && !objmap_get(game_dec), "older interface: Finalize finalizes the software state and forgets it");
+
+    uint64_t game_method[8] = {0};
+    void *member = &game_method[1];
+    CHECK(h_codec_HwOpusInit(member, 48000, 2, work, ws, 0) == 0, "mixed interface: C++ Initialize sends the embedded decoder to the C hook");
+    state = objmap_get(member);
+    h_codec_HwOpusFiniMethod(game_method);
+    CHECK(finis == 2 && last_fini == state && !objmap_get(member) && !last_method_fini, "mixed interface: the C++ finalizer frees the C hook's state");
+    uint64_t untouched_method[8] = {0};
+    h_codec_HwOpusFiniMethod(untouched_method);
+    CHECK(last_method_fini == untouched_method && finis == 2, "untracked C++ decoders still call the original SDK method");
 
     // SDK 21's manager interface
     static uint8_t gm[0x18], gd[0x30], ev[0x40]; uint8_t mbuf[0x1000];

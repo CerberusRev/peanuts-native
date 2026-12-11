@@ -9,7 +9,10 @@
 //   3. a same-core handoff (a waker held until the higher-priority thread it woke blocks) holds without and across a stop of all threads (dm_guest_stop_all: the woken
 //      thread counted as "not runnable" while stopped, the waker left its SVC at the resume and ran beside it);
 //   4. the state dump (svc_thread_dump) says of a thread parked in WaitSynchronization which handles it waits on and whether each is signalled, and lists last SVCs;
-//   5. a timed wait's timeout comes on time when the wall clock is set back during the wait (deadlines were taken on the wall clock).
+//   5. a timed wait's timeout comes on time when the wall clock is set back during the wait (deadlines were taken on the wall clock);
+//   6. WaitSynchronization waiters wake in FIFO arrival order even with inverted thread priorities (pick_sync);
+//   7. WaitSynchronization returns its resolved handle index directly across immediate clear, ignores 0-handle waits on unrelated signals, and preserves/clears CancelSynchronization like Mesosphere;
+//   8. dm_guest_wait_take() attributes repeated short waits totaling >= 20 ms and distinguishes timeouts from host-thread wakes.
 // Part 2, the storm (seconds from the command line, default 3):
 //   A. job pools on one mutex + one condition variable: untimed consumers with Signal(1); consumers under Broadcast beside waiters that only time out; timed consumers;
 //      and pairs of one consumer and one producer that pushes the next job the moment the last was taken (built with -DDM_TEST_CV_OLD_ORDER, the host's old order of
@@ -400,6 +403,116 @@ GUEST static void c5_waiter(uint64_t a) {
     atomic_store(&g_c5.r[1], SVC(0x18, 0, hs, 1, 2000000)); atomic_store(&g_c5.phase, 2);
     atomic_store(&g_c5.r[2], SVC(0x34, &g_c5.word, 2, 0, 2000000)); atomic_store(&g_c5.phase, 3);
 }
+// 6: FIFO wake order of WaitSynchronization waiters across inverted thread priorities (pick_sync)
+typedef struct { uint32_t wh, rh, dwh, drh; _Atomic uint64_t r[3], idx[3]; } c6_t;
+static c6_t g_c6;
+GUEST static void c6_waiter(uint64_t slot) {
+    uint32_t hs[2] = {g_c6.drh, g_c6.rh};
+    uint64_t idx = 99, r = svc6(0x18, 0, (uint64_t)(uintptr_t)hs, 2, (uint64_t)-1, 0, 0, &idx, NULL);
+    atomic_store(&g_c6.idx[slot], idx); atomic_store(&g_c6.r[slot], r);
+}
+
+// 7: resolved handle index returned across immediate clear, 0-handle isolation, and Mesosphere CancelSynchronization semantics
+typedef struct { uint32_t wh, rh, dwh, drh; _Atomic int done; _Atomic uint64_t r[2], idx[2]; } c7a_t;
+static c7a_t g_c7a;
+GUEST static void c7a_waiter(uint64_t slot) {
+    uint32_t hs[2] = {g_c7a.drh, g_c7a.rh};
+    uint64_t idx = 99, r = svc6(0x18, 0, (uint64_t)(uintptr_t)hs, 2, (uint64_t)-1, 0, 0, &idx, NULL);
+    atomic_store(&g_c7a.idx[slot], idx); atomic_store(&g_c7a.r[slot], r);
+    atomic_fetch_add(&g_c7a.done, 1);
+}
+static _Atomic uint64_t g_c7b_r;
+GUEST static void c7b_waiter(uint64_t a) {
+    (void)a; atomic_store(&g_c7b_r, SVC(0x18, 0, 0, 0, 200000000));
+}
+typedef struct { uint32_t wh, rh; _Atomic int phase; _Atomic uint64_t r[4], idx0; } c7c_t;
+static c7c_t g_c7c;
+GUEST static void c7c_worker(uint64_t a) {
+    (void)a; uint32_t hs[1] = {g_c7c.rh}; uint64_t idx = 99;
+    // Pending cancel preserved when wait is satisfied at entry by an already-signaled event
+    SVC(0x19, thr_cur_handle(), 0, 0, 0);
+    SVC(0x11, g_c7c.wh, 0, 0, 0);
+    atomic_store(&g_c7c.r[0], svc6(0x18, 0, (uint64_t)(uintptr_t)hs, 1, (uint64_t)-1, 0, 0, &idx, NULL));
+    atomic_store(&g_c7c.idx0, idx);
+    SVC(0x12, g_c7c.wh, 0, 0, 0);
+    atomic_store(&g_c7c.r[1], SVC(0x18, 0, hs, 1, -1));
+    // Active wait cancel clears cancel without poisoning the following wait
+    atomic_store(&g_c7c.phase, 1);
+    atomic_store(&g_c7c.r[2], SVC(0x18, 0, hs, 1, -1));
+    atomic_store(&g_c7c.r[3], SVC(0x18, 0, hs, 1, 2000000));
+    atomic_store(&g_c7c.phase, 2);
+}
+
+// 8: dm_guest_wait_take() attributes repeated ~5 ms waits totaling >= 20 ms and distinguishes timeouts from host-thread wakes
+typedef struct {
+    uint32_t wh, rh, done_wh, done_rh;
+    _Atomic uint32_t waiter_h, helper_h;
+    _Atomic int ready, done;
+    _Atomic uint64_t total_ns, max_ns;
+    int got, has_what, has_helper;
+    char what[96];
+} c8a_t;
+static c8a_t g_c8a;
+GUEST static void c8a_waiter(uint64_t a) {
+    (void)a; uint32_t hs[1] = {g_c8a.rh};
+    uint64_t t, mx, sl, nat; char w[96] = "";
+    dm_guest_wait_take(&t, &mx, &sl, &nat, w, sizeof w);   // zero prior wait stats
+    atomic_store(&g_c8a.waiter_h, thr_cur_handle());
+    atomic_store(&g_c8a.ready, 1);
+    for (int i = 0; i < 5; i++) {
+        uint64_t r = SVC(0x18, 0, hs, 1, -1);
+        assert(r == 0);
+        assert(SVC(0x17, g_c8a.rh, 0, 0, 0) == 0);
+    }
+    g_c8a.got = dm_guest_wait_take(&t, &mx, &sl, &nat, g_c8a.what, sizeof g_c8a.what);
+    atomic_store(&g_c8a.total_ns, t);
+    atomic_store(&g_c8a.max_ns, mx);
+    char hbuf[24]; snprintf(hbuf, sizeof hbuf, "%#x", atomic_load(&g_c8a.helper_h));
+    g_c8a.has_what = strstr(g_c8a.what, "sync, ended by ") != NULL;
+    g_c8a.has_helper = strstr(g_c8a.what, hbuf) != NULL;
+    atomic_store(&g_c8a.done, 1);
+    SVC(0x11, g_c8a.done_wh, 0, 0, 0);
+}
+GUEST static void c8a_helper(uint64_t a) {
+    (void)a;
+    atomic_store(&g_c8a.helper_h, thr_cur_handle());
+    while (!atomic_load(&g_c8a.ready)) g_sleep(50000);
+    for (int i = 0; i < 5; i++) {
+        uint32_t wh = atomic_load(&g_c8a.waiter_h);
+        for (;;) {
+            pthread_mutex_lock(&G);
+            thr_t *wt = h_peek(wh, O_THREAD);
+            int parked = wt && wt->wkind == 4;
+            pthread_mutex_unlock(&G);
+            if (parked) break;
+            g_sleep(50000);
+        }
+        g_sleep(5000000);
+        assert(SVC(0x11, g_c8a.wh, 0, 0, 0) == 0);
+    }
+    uint32_t dhs[1] = {g_c8a.done_rh};
+    SVC(0x18, 0, dhs, 1, -1);
+}
+static struct {
+    uint32_t wh, rh;
+    _Atomic uint64_t total_ns, max_ns;
+    int got, ok_what;
+    char what[96];
+} g_c8b;
+GUEST static void c8b_waiter(uint64_t a) {
+    (void)a; uint32_t hs[1] = {g_c8b.rh};
+    uint64_t t, mx, sl, nat; char w[96] = "";
+    dm_guest_wait_take(&t, &mx, &sl, &nat, w, sizeof w);
+    for (int i = 0; i < 5; i++) {
+        uint64_t r = SVC(0x18, 0, hs, 1, 5000000);
+        assert(r == R_TIMEOUT);
+    }
+    g_c8b.got = dm_guest_wait_take(&t, &mx, &sl, &nat, g_c8b.what, sizeof g_c8b.what);
+    atomic_store(&g_c8b.total_ns, t);
+    atomic_store(&g_c8b.max_ns, mx);
+    g_c8b.ok_what = strcmp(g_c8b.what, "sync, ended by timeout") == 0;
+}
+
 static int g_dump_ok;
 static void part1(void) {
     // 1
@@ -408,6 +521,7 @@ static void part1(void) {
     while (atomic_load(&g_c1.phase) != 1) main_idle(100);
     main_idle(30000); int early = atomic_load(&g_c1.phase) == 2;
     hsvc(0x11, g_c1.wh, 0); join(h);
+    SVC(0x16, g_c1.wh, 0, 0, 0); SVC(0x16, g_c1.rh, 0, 0, 0);
     check(!early && atomic_load(&g_c1.res) == 0 && atomic_load(&g_c1.t1) - atomic_load(&g_c1.t0) >= 25000000ull,
           "WaitSynchronization with a timeout of INT64_MAX ns waits for the signal (it does not report a timeout at once)");
     h = spawn(c1b_waiter, NULL, 44, 1, 0);
@@ -449,6 +563,7 @@ static void part1(void) {
         check(held, with_stop ? "the same handoff with every game thread stopped and resumed in the middle: the waker is still held until the woken thread blocks"
                               : "a same-core handoff: the waker of a higher-priority thread pinned to its core is held until that thread blocks");
         hsvc(0x11, c->wh2, 0); join(ht);
+        SVC(0x16, c->wh, 0, 0, 0); SVC(0x16, c->rh, 0, 0, 0); SVC(0x16, c->wh2, 0, 0, 0); SVC(0x16, c->rh2, 0, 0, 0);
     }
     // 5
     new_event(&g_c5.wh, &g_c5.rh);
@@ -461,7 +576,96 @@ static void part1(void) {
           "2 ms timed waits (condition variable, WaitSynchronization, WaitForAddress) time out on time though the wall clock is set back an hour meanwhile");
     if (!timely) { printf("     (the waiter is still in wait %d of 3, an hour from its timeout: stopping here)\nFAILED: %d\n", atomic_load(&g_c5.phase) + 1, g_fail); fflush(stdout); _exit(1); }
     join(h);
+    SVC(0x16, g_c5.wh, 0, 0, 0); SVC(0x16, g_c5.rh, 0, 0, 0);
     check(g_dump_ok, "the state dump names a WaitSynchronization waiter's handle with its signalled state, how long it has waited, and the threads' last SVCs");
+    // 6
+    memset(&g_c6, 0, sizeof g_c6);
+    new_event(&g_c6.wh, &g_c6.rh); new_event(&g_c6.dwh, &g_c6.drh);
+    uint32_t c6h[3]; int c6prio[3] = {50, 44, 30};
+    for (int i = 0; i < 3; i++) {
+        c6h[i] = spawn(c6_waiter, (void *)(uintptr_t)i, c6prio[i], i, 0);
+        for (;;) { pthread_mutex_lock(&G); thr_t *t = h_peek(c6h[i], O_THREAD); int p = t && t->wkind == 4; pthread_mutex_unlock(&G); if (p) break; main_idle(100); }
+    }
+    int c6_fifo_ok = 0;
+    pthread_mutex_lock(&G);
+    {
+        event_t *e6 = h_get(g_c6.wh, O_EVENT_W);
+        int pidx = -1;
+        thr_t *first = pick_sync(e6, &pidx);
+        c6_fifo_ok = first == h_peek(c6h[0], O_THREAD) && pidx == 1;
+    }
+    pthread_mutex_unlock(&G);
+    hsvc(0x11, g_c6.wh, 0);
+    for (int i = 0; i < 3; i++) join(c6h[i]);
+    for (int i = 0; i < 3; i++) c6_fifo_ok = c6_fifo_ok && atomic_load(&g_c6.r[i]) == 0 && atomic_load(&g_c6.idx[i]) == 1;
+    SVC(0x16, g_c6.wh, 0, 0, 0); SVC(0x16, g_c6.rh, 0, 0, 0); SVC(0x16, g_c6.dwh, 0, 0, 0); SVC(0x16, g_c6.drh, 0, 0, 0);
+    check(c6_fifo_ok, "WaitSynchronization waiters wake in FIFO arrival order even with inverted thread priorities");
+    // 7a
+    memset(&g_c7a, 0, sizeof g_c7a);
+    new_event(&g_c7a.wh, &g_c7a.rh); new_event(&g_c7a.dwh, &g_c7a.drh);
+    uint32_t c7h[2];
+    for (int i = 0; i < 2; i++) {
+        c7h[i] = spawn(c7a_waiter, (void *)(uintptr_t)i, 44, i + 1, 0);
+        for (;;) { pthread_mutex_lock(&G); thr_t *t = h_peek(c7h[i], O_THREAD); int p = t && t->wkind == 4; pthread_mutex_unlock(&G); if (p) break; main_idle(100); }
+    }
+    pthread_mutex_lock(&G);
+    { event_t *e7 = h_get(g_c7a.wh, O_EVENT_W); e7->signaled = 1; wake_sync_waiters(e7); e7->signaled = 0; }
+    pthread_mutex_unlock(&G);
+    for (int i = 0; i < 200 && atomic_load(&g_c7a.done) < 2; i++) main_idle(1000);
+    int c7a_done = atomic_load(&g_c7a.done);
+    if (c7a_done < 2) hsvc(0x11, g_c7a.wh, 0);
+    for (int i = 0; i < 2; i++) join(c7h[i]);
+    SVC(0x16, g_c7a.wh, 0, 0, 0); SVC(0x16, g_c7a.rh, 0, 0, 0); SVC(0x16, g_c7a.dwh, 0, 0, 0); SVC(0x16, g_c7a.drh, 0, 0, 0);
+    check(c7a_done == 2 && atomic_load(&g_c7a.r[0]) == 0 && atomic_load(&g_c7a.idx[0]) == 1 && atomic_load(&g_c7a.r[1]) == 0 && atomic_load(&g_c7a.idx[1]) == 1,
+          "WaitSynchronization returns its resolved handle index directly when the event is cleared before waiters re-acquire G");
+    // 7b
+    uint32_t uwh, urh; new_event(&uwh, &urh);
+    atomic_store(&g_c7b_r, 0);
+    uint32_t h7b = spawn(c7b_waiter, NULL, 44, 1, 0);
+    uint64_t seq0 = 0;
+    for (;;) { pthread_mutex_lock(&G); thr_t *t = h_peek(h7b, O_THREAD); int p = t && t->wkind == 4; if (p) seq0 = t->wseq; pthread_mutex_unlock(&G); if (p) break; main_idle(100); }
+    for (int i = 0; i < 20; i++) { hsvc(0x11, uwh, 0); main_idle(500); hsvc(0x12, uwh, 0); }
+    int still_parked = 0;
+    pthread_mutex_lock(&G);
+    { thr_t *t = h_peek(h7b, O_THREAD); still_parked = t && t->wkind == 4 && t->wseq == seq0; }
+    pthread_mutex_unlock(&G);
+    SVC(0x19, h7b, 0, 0, 0);
+    join(h7b);
+    SVC(0x16, uwh, 0, 0, 0); SVC(0x16, urh, 0, 0, 0);
+    check(still_parked && atomic_load(&g_c7b_r) == R_CANCELLED, "0-handle WaitSynchronization ignores unrelated signals and ends only on cancel or timeout");
+    // 7c
+    memset(&g_c7c, 0, sizeof g_c7c);
+    new_event(&g_c7c.wh, &g_c7c.rh);
+    uint32_t h7c = spawn(c7c_worker, NULL, 44, 1, 0);
+    for (;;) { pthread_mutex_lock(&G); thr_t *t = h_peek(h7c, O_THREAD); int p = t && t->wkind == 4 && atomic_load(&g_c7c.phase) == 1; pthread_mutex_unlock(&G); if (p) break; main_idle(100); }
+    SVC(0x19, h7c, 0, 0, 0);
+    join(h7c);
+    SVC(0x16, g_c7c.wh, 0, 0, 0); SVC(0x16, g_c7c.rh, 0, 0, 0);
+    check(atomic_load(&g_c7c.phase) == 2 && atomic_load(&g_c7c.r[0]) == 0 && atomic_load(&g_c7c.idx0) == 0 &&
+          atomic_load(&g_c7c.r[1]) == R_CANCELLED && atomic_load(&g_c7c.r[2]) == R_CANCELLED && atomic_load(&g_c7c.r[3]) == R_TIMEOUT,
+          "CancelSynchronization preserves pending cancel past an already-signaled wait and clears active-wait cancel cleanly");
+    // 8a
+    memset(&g_c8a, 0, sizeof g_c8a);
+    new_event(&g_c8a.wh, &g_c8a.rh); new_event(&g_c8a.done_wh, &g_c8a.done_rh);
+    uint32_t hw8a = spawn(c8a_waiter, NULL, 44, 1, 0);
+    uint32_t hh8a = spawn(c8a_helper, NULL, 44, 2, 0);
+    while (!atomic_load(&g_c8a.done)) main_idle(500);
+    join(hw8a); join(hh8a);
+    SVC(0x16, g_c8a.wh, 0, 0, 0); SVC(0x16, g_c8a.rh, 0, 0, 0); SVC(0x16, g_c8a.done_wh, 0, 0, 0); SVC(0x16, g_c8a.done_rh, 0, 0, 0);
+    printf("     dm_guest_wait_take on 5x5 ms guest-ended waits: total %.1f ms, max %.1f ms, what='%s'\n",
+           atomic_load(&g_c8a.total_ns) / 1e6, atomic_load(&g_c8a.max_ns) / 1e6, g_c8a.what);
+    check(g_c8a.got && atomic_load(&g_c8a.total_ns) >= 20000000ull && atomic_load(&g_c8a.max_ns) < 20000000ull && g_c8a.has_what && g_c8a.has_helper,
+          "dm_guest_wait_take reports wait attribution and guest waker when repeated short waits total >= 20 ms");
+    // 8b
+    memset(&g_c8b, 0, sizeof g_c8b);
+    new_event(&g_c8b.wh, &g_c8b.rh);
+    uint32_t hw8b = spawn(c8b_waiter, NULL, 44, 1, 0);
+    join(hw8b);
+    SVC(0x16, g_c8b.wh, 0, 0, 0); SVC(0x16, g_c8b.rh, 0, 0, 0);
+    printf("     dm_guest_wait_take on 5x5 ms timed-out waits: total %.1f ms, max %.1f ms, what='%s'\n",
+           atomic_load(&g_c8b.total_ns) / 1e6, atomic_load(&g_c8b.max_ns) / 1e6, g_c8b.what);
+    check(g_c8b.got && atomic_load(&g_c8b.total_ns) >= 20000000ull && atomic_load(&g_c8b.max_ns) < 20000000ull && g_c8b.ok_what,
+          "dm_guest_wait_take distinguishes repeated short timeouts as 'sync, ended by timeout'");
 }
 
 // PEANUTS begin: drive the main-thread wait while the upstream core lock is active.

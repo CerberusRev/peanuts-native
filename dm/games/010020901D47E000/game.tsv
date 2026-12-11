@@ -1,0 +1,24 @@
+# LUNARiA -Virtualized Moonchild-, 1.0.0 (v0), Nintendo SDK 16.2.4.
+
+title_id	010020901D47E000
+program_id	010020901D47E000
+name	LUNARiA -Virtualized Moonchild-
+ipa	LUNARiAVirtualizedMoonchild.ipa
+app_category	public.app-category.games
+
+build	v0	1.0.0	main=eb351bc21d51d1079d59564f4293a60f	subsdk0=091bc184412bfb0ec5e395eafa4f7dd1	sdk=12f161039300861f1054371f0e36b8c9
+package	v0
+shader_versions	v0
+
+modules	main subsdk0 sdk
+romfs_marker	SHADER.PAK
+
+# Initial memory layout from the local executable survey.
+mem_reserve	0xe0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+shader_groups	/SHADER.PAK=shader
+shader_note	LUNARiA -Virtualized Moonchild- shaders

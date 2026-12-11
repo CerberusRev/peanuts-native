@@ -69,6 +69,18 @@ def payoff(gap):   # the Gaps order: open gaps, then blocked, kept and unreviewe
 
 # The host's build-keyed rows: (table, the start of the row's label ('' = any), main build ('' = any), entry); the first that fits classifies a row
 HOST_BINDING = [
+    ('k_prototype_wait', '', '', {'what': 'Prototype LightEvent timed polling backoff', 'now': 'build', 'goal': 'engine', 'purpose': 'power',
+     'why': 'these builds share an event wrapper that turns a timed wait into a zero-timeout poll',
+     'blocked': 'a new build needs its wait wrapper and original instruction checked',
+     'checked': 'verified in five main builds on the 0.1.x fork, with cooler play reported for four on the AYN Odin2 Portal'}),
+    ('k_tamsoft_load_wait', '', '', {'what': 'Tamsoft LoadThread idle sleep backoff', 'now': 'build', 'goal': 'engine', 'purpose': 'power',
+     'why': 'these builds share a background LoadThread that polls both queues while idle',
+     'blocked': 'a new build needs its LoadStep1 offsets, original instructions, and SleepThread stub checked',
+     'checked': 'verified on the 0.1.x fork in SENRAN KAGURA Reflexions 1.0.1 and Peach Ball 1.0.2 on an Odin2 Portal'}),
+    ('k_tamsoft_span_wait', '', '', {'what': 'Tamsoft CRendSpanMgr 30 fps busy-wait sleep', 'now': 'build', 'goal': 'game', 'purpose': 'power',
+     'why': 'Peach Ball spins on GetSystemTick and ConvertToTimeSpan in 30 fps scenes',
+     'blocked': 'a new build needs its CRendSpanMgr::Wait body and timer and SleepThread stubs checked',
+     'checked': 'verified on the 0.1.x fork in SENRAN KAGURA Peach Ball 1.0.2 on an Odin2 Portal'}),
     ('', '', '39adb54619956c8e93d3a37777f32ece', {'what': 'DRAGON BALL FighterZ window, camera and UI picture-shape callback in main 1.33', 'now': 'build', 'goal': 'engine', 'purpose': 'rendering',
      'why': "the callback writes the width r.SetRes's sink just parsed and the view info's aspect fields at fixed offsets, and its two gates sit at fixed addresses of this build; the UI part keys on Slate's vertex shaders, not on the build",
      'blocked': "one build on hand; the sink and CalculateProjectionMatrixGivenView are plain Unreal Engine 4 code a function fingerprint could find in other Unreal Engine 4 games"}),
@@ -286,6 +298,15 @@ _TSB_CHECK = ("a check, not a fix and no repair: the rewriter's Unity 2018 Threa
               "and the profile's `rule unity_tsb <count>` row only makes a rewrite where it changes fewer loads than the cut rows it listed until 2026-12-07 a [RED] line")
 _NIER = {'class': 'enhance', 'why': '60 fps and its dynamic-resolution floor: the console runs it at 30'}
 PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why'[, 'retire': a repair's only]})
+    ('01002330123BC000', "Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait", {'class': 'compat', 'why': 'a game wrapper discards its requested timed wait and polls the SDK with a zero timeout'}),
+    ('0100240013AE8000', "Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait", {'class': 'compat', 'why': 'a game wrapper discards its requested timed wait and polls the SDK with a zero timeout'}),
+    ('01002EF014DA2000', "Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait", {'class': 'compat', 'why': 'a game wrapper discards its requested timed wait and polls the SDK with a zero timeout'}),
+    ('01003B300E4AA000', "Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait", {'class': 'compat', 'why': 'a game wrapper discards its requested timed wait and polls the SDK with a zero timeout'}),
+    ('01005250123B8000', "Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait", {'class': 'compat', 'why': 'a game wrapper discards its requested timed wait and polls the SDK with a zero timeout'}),
+    ('01009D7011B02000', "Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait", {'class': 'compat', 'why': 'a game wrapper discards its requested timed wait and polls the SDK with a zero timeout'}),
+    ('0100C38019CE4000', "Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait", {'class': 'compat', 'why': 'a game wrapper discards its requested timed wait and polls the SDK with a zero timeout'}),
+    ('0100CAF013AE6000', "Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait", {'class': 'compat', 'why': 'a game wrapper discards its requested timed wait and polls the SDK with a zero timeout'}),
+    ('0100D970123BA000', "Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait", {'class': 'compat', 'why': 'a game wrapper discards its requested timed wait and polls the SDK with a zero timeout'}),
     ('0100152000022000', 'extra cups: cup table, track maps, names, pictures, pass check, cup select page 2, track records',
      {'class': 'enhance', 'why': "a mod's content (extra cups and tracks), not a repair, although its purpose says runtime; it is to move to a mod library (P5)"}),
     ('010029B0118E8000', 'frame limiter spin: its branch back cut', {'class': 'enhance', 'why': "the engine's 30 fps spin cut so the host's pacing and its 60 fps frame time hold"}),
@@ -300,8 +321,6 @@ PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why
     ('010062E01FE0C000', 'animation job pool: the wait no longer tidies the job vectors it may empty under running workers (crash at main+0xb7f958 / +0xb7f980, the picture stopping)',
      {'class': 'compat', 'why': "the game's pool wait tidies its job vectors holding neither mutex while PoseWorker threads on other cores take and move jobs: the waiting main thread is pinned to core 0 (mask 0x1, with PoseWorker01), PoseWorker00 to core 2 (mask 0x4) and PoseWorker02 runs on any core (mask 0x7), so the tidy and the workers legally overlap on Horizon and no scheduling retires it. AYN Thor A/B, 2026-12-08: with the cut 3/3 boots clean; without it 3/4 stopped (the main thread in the wait at main+0xb7f16c); without it and with the core lock held for good (DM_CORE_PREEMPT=lock, DM_CORE_LOCK_SECS=0) 4/8 stopped the same way (peanuts-docs/reference/threads.md, 'Job vectors emptied by a tidy while workers take from them')"}),
     ('01006BB00C6F0000', 'PhysX completion task release', {'class': 'compat', 'why': "a lifetime race in the game's PhysX completion task: the worker's release destroys the task after the unlock that lets the main thread rebuild it; the workers (cores 1 / 2) and the main thread (mask 0x7) legally overlap on Horizon, so no scheduling retires it (peanuts-docs/reference/threads.md, 'Late PhysX task destructor after the unlock'; dm/tools/check_thread_cuts.py replays the late release to the same null load)"}),
-    ('01006F8002326000', "Animal Crossing: New Horizons' 60 fps variant (VARIANT_CUTS['60']: tmouh's ACNH 60 FPS + SpeedFix v1.4.5, speedfix60/main.tsv)",
-     {'class': 'enhance', 'why': "a 60 fps mod the player picks (a variant)"}),
     ('01007300020FA000', '60 fps frame step (112 sites)', {'class': 'enhance', 'why': '60 fps: the console runs it at 30'}),
     ('010075101EF84000', 'rename bUseFixedFrameRate INI lookup key to xUseFixedFrameRate', {'class': 'enhance', 'why': "60 fps: the game's fixed 30"}),
     ('01007EF00011E000', 'interval controller: the lower bound and the GPU-time path', {'class': 'enhance', 'why': "sead's interval controller let to 60 fps: the console runs it at 30"}),

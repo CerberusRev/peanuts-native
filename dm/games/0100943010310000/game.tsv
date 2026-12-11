@@ -1,0 +1,24 @@
+# Little Busters! Converted Edition, 1.0.0 (v0), Nintendo SDK 8.3.2.
+
+title_id	0100943010310000
+program_id	0100943010310000
+name	Little Busters! Converted Edition
+ipa	LittleBustersConvertedEdition.ipa
+app_category	public.app-category.games
+
+build	v0	1.0.0	main=df3fab24e1d0c6e8f5ebb006009a2b1c	subsdk0=721b196b95fde7248f270bdbcad7ac53	sdk=0444aea83c4abc8f12a7ac7ba5c0dd3a
+package	v0
+shader_versions	v0
+
+modules	main subsdk0 sdk
+romfs_marker	SHADER.PAK
+
+# Prototype visual novel layout (523.6 MiB far BSS, no system resource).
+mem_reserve	0xe0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+shader_groups	/SHADER.PAK=shader
+shader_note	Little Busters! Converted Edition shaders

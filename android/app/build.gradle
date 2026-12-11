@@ -87,11 +87,15 @@ if (!(nxPackEngine in ['fake', 'native'])) throw new GradleException("nxPackEngi
 def nxKits = providers.gradleProperty('nxKits').getOrElse('bundled')
 if (!(nxKits in ['bundled', 'remote'])) throw new GradleException("nxKits must be bundled or remote, not $nxKits")
 if (nxKits == 'remote' && !(nxGenericHost && nxPackEngine == 'native')) throw new GradleException('-PnxKits=remote needs the generic host and the native pack engine')
+def nxKitsRepo = providers.gradleProperty('nxKitsRepo').getOrElse('igawa6/peanuts-native')
+if (!(nxKitsRepo ==~ /[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9_.-]+/) || nxKitsRepo.endsWith('/.') || nxKitsRepo.endsWith('/..'))
+    throw new GradleException('nxKitsRepo must be a GitHub owner/repository')
 // PEANUTS: the releases' signing key (BUILD-KITS.md, Signing): a remote app takes a fetched manifest, history or index only with its signature (Kits.signed).
 // peanuts/kits/signing-key.pub (kits.py keygen), or -PnxKitsKey=<file> for a test key
 // PEANUTS: mod kits (BUILD-KITS.md, "Mod kits"): a bundled APK brings each port's newest kit, a remote one gets it when the mod is added; -PnxModKits=true (the default)
 // also lets a bundled APK take newer ones once the player allows downloads, which needs the key in it too. -PnxModKits=false: it keeps the kits it came with
 def nxModKits = providers.gradleProperty('nxModKits').getOrElse('true').toBoolean()
+def nxAmiiboArt = providers.gradleProperty('nxAmiiboArt').getOrElse('true').toBoolean()
 def nxKitsKey = ''
 if (nxKits == 'remote' || nxModKits) {
     def keyFile = file(providers.gradleProperty('nxKitsKey').getOrElse('../../peanuts/kits/signing-key.pub'))
@@ -501,8 +505,10 @@ android {
         buildConfigField 'String', 'NX_REWRITER', "\"$nxRewriter\""
         buildConfigField 'boolean', 'NX_GENERIC_HOST', "$nxGenericHost"   // PEANUTS: Native.java/PackService.java branch on this instead of the per-title libnxhost_<id>.so name
         buildConfigField 'String', 'NX_KITS', "\"$nxKits\""   // PEANUTS: bundled or remote (dev.peanuts.build.Kits)
+        buildConfigField 'String', 'NX_KITS_REPO', "\"$nxKitsRepo\""
         buildConfigField 'String', 'NX_KITS_KEY', "\"$nxKitsKey\""   // PEANUTS: the releases' public key (Kits.signed); empty: a bundled APK that fetches no kits
         buildConfigField 'boolean', 'NX_MOD_KITS', "$nxModKits"   // PEANUTS: whether a newer mod kit may come from the releases (dev.peanuts.build.ModKits)
+        buildConfigField 'boolean', 'NX_AMIIBO_ART', "$nxAmiiboArt"
         externalNativeBuild {
             cmake {
                 // PEANUTS: -PnxGenericHost=true builds one libnxhost.so/libnxlaunch.so that loads any of nxGames' profiles at
@@ -564,6 +570,27 @@ def nxDigest = tasks.register('nxDigestAssets', Sync) {
 android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/nxdigest/assets'))
 tasks.named('preBuild') { dependsOn nxDigest }
 
+// About › Games uses the same titles as the launcher and host profiles.
+abstract class AndroidGameCatalog extends Exec {
+    @OutputDirectory abstract DirectoryProperty getResourceDirectory()
+}
+
+if (nxApp == 'peanuts') {
+    androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+        def script = new File(repo, 'peanuts/scripts/games_catalog.py')
+        def catalog = tasks.register("nx${variant.name.capitalize()}GameCatalog", AndroidGameCatalog) {
+            inputs.files(script, peanutsVersionFile, new File(repo, 'peanuts/games.tsv'))
+            inputs.files(nxGames.collectMany { g -> [new File(repo, "dm/games/$g/game.tsv"), new File(repo, "dm/games/$g/README.md")] })
+            inputs.property('games', nxGames)
+            doFirst {
+                def output = resourceDirectory.file('raw/peanuts_games.json').get().asFile
+                commandLine 'python3', script.path, '--android-resource', output.path, nxGames.join(',')
+            }
+        }
+        variant.sources.res.addGeneratedSourceDirectory(catalog) { it.resourceDirectory }
+    }
+}
+
 // The Advanced pages' table (AdvancedTable.java): peanuts-docs/reference/advanced_settings.tsv (and env_switches.tsv, for the developer rows' meanings), copied at every build into the APK's assets/advanced/ (dm/tools/advanced_switches.py keeps it
 // in step with peanuts-docs/reference/env_switches.tsv)
 def nxAdvanced = tasks.register('nxAdvancedAssets', Sync) {
@@ -573,6 +600,16 @@ def nxAdvanced = tasks.register('nxAdvancedAssets', Sync) {
 }
 android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/nxadvanced/assets'))
 tasks.named('preBuild') { dependsOn nxAdvanced }
+
+// Copy the canonical license texts and Android notices into the APK.
+def nxLicenseAssets = tasks.register('nxLicenseAssets', Sync) {
+    from(new File(repo, 'LICENSE')) { rename { 'GPL-3.0.txt' } }
+    from(new File(repo, 'LICENSES/MIT.txt'))
+    from(new File(repo, 'android/NOTICE.md')) { rename { 'ANDROID-NOTICE.md' } }
+    into layout.buildDirectory.dir('generated/nxlicenses/assets/licenses')
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/nxlicenses/assets'))
+tasks.named('preBuild') { dependsOn nxLicenseAssets }
 
 // The shared-font stand-in (GameFonts.java, dm/third_party/fonts): Noto Sans Regular, subset, with its licence, copied at every build into the APK's assets/fonts/
 def nxFontAssets = tasks.register('nxFontAssets', Sync) {

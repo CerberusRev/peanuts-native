@@ -1,0 +1,33 @@
+# Game profile of SENRAN KAGURA Reflexions (Switch, update 1.0.1 = v65536).
+# Format: see dm/games/README.md
+# Honey Parade Games / Tamsoft engine, Nintendo SDK 3.4.0 (NVN), BNSH shaders in Shader/.
+
+# ---- Identity ----
+title_id	0100E0C00ADAC000
+program_id	0100E0C00ADAC000
+
+# ---- App ----
+name	SENRAN KAGURA Reflexions
+ipa	SenranKaguraReflexions.ipa
+app_category	public.app-category.simulation-games
+pad_layout	full
+
+# ---- Versions ----
+build	v65536	1.0.1	main=ee0b430814181d1cdea05ed14f583d40	sdk=cbe67ca086703322b5732fbf039dd329
+package	v65536
+shader_versions	v65536
+
+# ---- Files ----
+modules	main sdk
+romfs_marker	Shader/TmdShader.cat
+
+# ---- Memory ----
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/Shader/=shader
+shader_note	SENRAN KAGURA Reflexions shaders

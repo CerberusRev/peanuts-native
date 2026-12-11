@@ -108,7 +108,7 @@ typedef struct {
     void *render_tt;                         // the render thread (ThreadType from dm_guest_thread_spawn): Close joins it before the SDK tears the renderer down
     int16_t frame[FRAME_MAX * 2]; int frame_n;   // the latest frame (stereo int16)
     _Atomic uint64_t frames, nonsilent, updates, renders, catchups;
-    uint64_t last_r; int updated;            // the render count at the last update, once there was one
+    uint64_t last_r; int updated, effect_init_pending;            // the render count at the last update, once there was one
     int effects;                             // the effect count it was opened with, -1 when the parameter's layout is not known (ar_effects); whether its updates are held (ar_holds)
     int16_t cq[CQ][FRAME_MAX * 2]; int cq_n[CQ]; _Atomic uint32_t cq_head, cq_tail;   // output queue of catch-up frames
     pthread_mutex_t cq_mu; pthread_cond_t cq_cv;   // the render thread signals each frame it takes off the queue, and each render (catch-up pacing)
@@ -634,33 +634,41 @@ HLE_FORCE("_ZN2nn5audio6server24AudioRendererManagerImpl17AudioRendererImpl29Exe
 HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem29ExecuteAudioRendererRenderingEv", "render one frame manually (SDK 20, reached through the PLT): same as above, through the host's locked rendering",
           Result, h_ars_Exec, uint8_t *sys) { return ar_exec(sys); }   // PEANUTS: ar_exec
 
-// At least one rendered frame between two RequestUpdates. An effect's "needs initialization" is set only by the update in which the game flags it as new (e.g. LightLimiterInfo::Update: isNew → parameter status 0);
-// the next update overwrites it with the game's value; if no commands were generated in between, the DSP never receives the initialization and ApplyLightLimiterEffect later reads a null pointer. The real renderer produces a frame every 5 ms on its own
-// and the game waits on the renderer event, so normally it is one update per frame; but at start-up the game updates twice in a row (0.04 ms apart), and with real audio output the sound card opens slowly and the first frame comes late, leaving no frame in between.
-// Here, when nothing has been rendered since the last update, one catch-up frame is rendered on the current thread first; its output is queued and played by the render thread in place of its next render.
-// Catch-up frames keep real time: when the queue is full the update waits for the render thread to play one (at most 50 ms). Square Enix's sound driver (DRAGON QUEST XI S,
-// SQEX::Sd::Driver::Core::CoreAudioOut, main+0x442c5c0) refills its voices in a loop: append a wave buffer, RequestUpdate, take the next released buffer, and it waits on the renderer
-// event only when none is released. Every update there renders a catch-up frame, which releases the buffer just appended, so the loop never waits: discarding catch-up output when the
-// queue was full ran it at 11,000 updates a second on one core, the game's sound about 50 times faster than the output. Waiting keeps the queue full instead: the render thread then
-// only plays queued frames, and the driver's own updates render every frame. A queued frame does not signal the renderer event: the SDK signals it in each render, and a game woken by a
-// queued frame updated with nothing rendered since, which rendered the next catch-up frame, and so on (Big Brain Academy: Brain vs. Brain, one catch-up per update instead of 37 a run)
-// Only a renderer with effects is held (ar_holds): the frame in between is for an effect's initialization, and a renderer opened without effects has none to initialize. Its updates go
-// straight to the SDK, as the console's renderer takes an update whenever it comes. Held, each update of a game that updates many times a frame waited for the render thread's next
-// frame, up to 5 ms each, and a game that updates under a lock its other threads take stalled them all for that long
-HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", "renderer update: for a renderer with effects, if nothing was rendered since the last update, render a catch-up frame first (so effects get initialized), then hand over to the SDK",
+// At least one rendered frame between two RequestUpdates when an effect is flagged as new (e.g. LightLimiterInfo::Update: isNew -> parameter status 0):
+// the next update overwrites it with the game's value; if no commands were generated in between, the DSP never receives the initialization and ApplyLightLimiterEffect later reads a null pointer.
+// Ordinary updates (no pending is_new effect) must return immediately without waiting or rendering catch-up frames: waiting or catching up on every update
+// where renders == last_r advances voices ahead of the clock and phase-locks audio threads that hold an audio mutex across RequestUpdate / WaitSystemEvent.
+//
+// Whether an AudioRenderSystem::Update input buffer flags any active effect as new (is_new != 0).
+// UpdateDataHeader is 0x40 bytes across REV1..REV15 (magic 'REVx' in low 24 bits of +0x00; section sizes
+// at +0x04 behavior, +0x08 memory pools, +0x0c voices, +0x10 voice resources, +0x14 effects), with sections
+// ordered header, behavior, memory pools, voice resources, voices, effects; each EffectInfoBase::InParameter
+// (both v1 and v2) is 0xc0 bytes with type at +0x00 (0 = Invalid) and is_new at +0x01.
+// Returns 1 conservatively on an unrecognized or truncated buffer.
+static int audren_has_new_effect(const void *in, size_t inn) {
+    if (!in || inn < 0x40) return 1;
+    uint32_t h[16];
+    memcpy(h, in, sizeof h);
+    if ((h[0] & 0xffffffu) != 0x564552u) return 1;
+    uint64_t eff_off = 0x40ull + h[1] + h[2] + h[4] + h[3];
+    uint64_t eff_sz = h[5];
+    if (eff_off > inn || eff_sz > inn - eff_off || (eff_sz % 0xc0u) != 0) return 1;
+    const uint8_t *e = (const uint8_t *)in + eff_off;
+    for (uint64_t off = 0; off < eff_sz; off += 0xc0u)
+        if (e[off] != 0 && e[off + 1] != 0) return 1;
+    return 0;
+}
+HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", "renderer update: if the previous update flagged a new effect and nothing rendered since, wait or render a catch-up frame first, then hand over to the SDK",
           Result, h_ars_Update, uint8_t *sys, void *o, size_t on, void *p, size_t pn, const void *in, size_t inn) {
     static Result (*orig)(void *, void *, size_t, void *, size_t, const void *, size_t); if (!orig) orig = gsym("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm");
     // PEANUTS: the update's own renderer (nxnative 18b435ac38): its counts, queue and render thread, in every a-> below
     ar_t *a = ar_of_sys_wait(sys);
     if (!a) return orig(sys, o, on, p, pn, in, inn);   // two renderers just opened, neither has rendered within 15 ms
     uint64_t u = atomic_fetch_add(&a->updates, 1) + 1, r = atomic_load(&a->renders);
-    // PEANUTS: an update with nothing rendered since the one before first waits for the render thread's next frame (at most 15 ms; DM_AUDREN_WAIT=0: no wait, as before), and
-    // renders a catch-up frame only when none came. The console's renderer runs by its own 5 ms timer whatever the game does, so a sound thread that wakes late and updates
-    // twice in a row moves nothing there; a catch-up frame here ran the voices 5 ms ahead of the clock each time. Fire Emblem: Three Houses streams its music through a
-    // voice's four 5 ms wave buffers and refills them by the clock: one update in four rendered a catch-up frame, the voice reached buffers not refilled yet, and a quarter
-    // of the sounding blocks were exact copies of the block 20 ms before (crackle); Animal Crossing: New Horizons the same
-    int hold = ar_holds(a);
-    if (hold && a->updated && r == a->last_r) {   // PEANUTS: a->
+    int can_hold = ar_holds(a);
+    int has_new = can_hold && audren_has_new_effect(in, inn);
+    int hold = can_hold && a->effect_init_pending;
+    if (hold && a->updated && r == a->last_r) {   // Wait only for a pending effect's first frame.
         static int wait_on = -1; if (wait_on < 0) { const char *e = getenv("DM_AUDREN_WAIT"); wait_on = !e || atoi(e); }
         if (wait_on && atomic_load(&a->cq_tail) == atomic_load(&a->cq_head)) {   // (no queued frame: the render thread renders its next one itself)   PEANUTS: a->
             struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl); dl.tv_nsec += 15000000; if (dl.tv_nsec >= 1000000000) { dl.tv_sec++; dl.tv_nsec -= 1000000000; }
@@ -674,7 +682,7 @@ HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", "renderer
     }
     if (hold && a->updated && r == a->last_r) {   // PEANUTS: a->, to the end of this block
         uint64_t c = atomic_fetch_add(&a->catchups, 1) + 1;
-        if (c <= 3) LOG("audren: renderer %d: no frame rendered before update %llu, rendering a catch-up frame first (%llu so far)", ar_index(a), (unsigned long long)u, (unsigned long long)c);
+        if (c <= 3) LOG("audren: renderer %d: no frame rendered before update %llu (new effect pending), rendering a catch-up frame first (%llu so far)", ar_index(a), (unsigned long long)u, (unsigned long long)c);
         uint32_t t = atomic_load(&a->cq_tail);
         if (t - atomic_load(&a->cq_head) >= CQ) {   // queue full: wait for the render thread to play one (every 5 ms), so catch-up frames keep real time; at most 50 ms (an output that stopped)
             struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl); dl.tv_nsec += 50000000; if (dl.tv_nsec >= 1000000000) { dl.tv_sec++; dl.tv_nsec -= 1000000000; }
@@ -684,14 +692,13 @@ HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", "renderer
             dm_host_work--;   // PEANUTS
             pthread_mutex_unlock(&a->cq_mu);   // PEANUTS: a->
         }
-        // PEANUTS: render lock around the catch-up render too (see above), so it cannot cross a render-thread render
         if (t - atomic_load(&a->cq_head) < CQ) { render_lock(); render_once(a, sys, a->cq[t % CQ], &a->cq_n[t % CQ]); atomic_store(&a->cq_tail, t + 1); render_unlock(); }
         else render_once(a, sys, NULL, NULL);   // still full (the output stopped): render anyway, output discarded   (PEANUTS: a, in the two lines)
     }
     static int tr = -1; if (tr < 0) tr = getenv("DM_AUDREN_TRACE") != NULL;
-    if (tr && u < 200) LOG("audren update #%llu t=%.3f ms, %llu frames rendered since the last update", (unsigned long long)u, now_ns() / 1e6, (unsigned long long)(atomic_load(&a->renders) - (a->updated ? a->last_r : 0)));   // PEANUTS: a->
+    if (tr && u < 200) LOG("audren update #%llu t=%.3f ms, %llu frames rendered since the last update (has_new=%d)", (unsigned long long)u, now_ns() / 1e6, (unsigned long long)(atomic_load(&a->renders) - (a->updated ? a->last_r : 0)), has_new);   // PEANUTS: a->
     Result res = orig(sys, o, on, p, pn, in, inn);
-    a->last_r = atomic_load(&a->renders); a->updated = 1;   // PEANUTS: a->
+    a->last_r = atomic_load(&a->renders); a->effect_init_pending = has_new; a->updated = 1;   // PEANUTS: a->
     return res;
 }
 

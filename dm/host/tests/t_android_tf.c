@@ -49,9 +49,63 @@ static void t_layout(void) {
     CHECK(vka_tf_layout_read(c, sizeof c, &L) == -1, "five components: unknown form");
     c[0x4dc] = 3; c[0x6e8] = 0;
     CHECK(vka_tf_layout_read(c, sizeof c, &L) == -1, "a stride with no outputs: unknown form");
+    char why[640];
+    c[0x6e8] = 1; c[0x4dc] = 3; c[0xdc] = 0x07;
+    vka_tf_layout_explain(c, sizeof c, why, sizeof why);
+    CHECK(strstr(why, "location byte 0x7") && strstr(why, "buffer 0 stride 12 count 1 locations 07 +0x2dc 00 components 03") && strstr(why, "buffer 2 stride 28 count 3"),
+          "an unknown form is described with its check and raw bytes: %s", why);
+    c[0xdc] = 0x23; uint16_t pad = 16; memcpy(c + 0x6dc, &pad, 2);
+    vka_tf_layout_explain(c, sizeof c, why, sizeof why);
+    CHECK(strstr(why, "buffer 0: stride 16, its outputs' components make 12 bytes") != NULL, "a padded stride is named: %s", why);
+    pad = 12; memcpy(c + 0x6dc, &pad, 2);
+    vka_tf_layout_explain(c, sizeof c, why, sizeof why);
+    CHECK(!strcmp(why, "a known form"), "a known form is not described: %s", why);
+    vka_tf_layout_explain(c, sizeof c, why, 8); CHECK(strlen(why) < 8, "a short buffer is not overrun");
+    // BuiltIn Position (location byte 0x00) interleaved with generic Location 1 (0x21), as in SNK Heroines
+    memset(c + 8, 0, sizeof c - 8);
+    { uint16_t st24 = 24; memcpy(c + 0x6dc, &st24, 2); c[0x6e8] = 2; c[0xdc] = 0x00; c[0xdd] = 0x21; c[0x4dc] = 3; c[0x4dd] = 3; }
+    CHECK(vka_tf_layout_read(c, sizeof c, &L) == 1 && L.stride[0] == 24 && L.n[0] == 2 &&
+          L.loc[0][0] == VKA_TF_LOC_POSITION && L.comp[0][0] == 3 && L.loc[0][1] == 1 && L.comp[0][1] == 3,
+          "BuiltIn Position (0x00) and generic Location 1 (0x21) are read");
     c[0x6e8] = 1; uint32_t v2 = 0xc9; memcpy(c + 4, &v2, 4);
     CHECK(vka_tf_layout_read(c, sizeof c, &L) == 0, "an NVN2 section: no capture");
 }
+// Minimal valid Vulkan 1.3 vertex shader with bare BuiltIn Position, Location 1 vec4 output, and vk_android_spv.py's gl_depth tail before OpReturn
+static const uint32_t SPV_POS_GLDEPTH[] = {
+    0x07230203, 0x00010300, 0x0008000b, 32, 0,
+    (2u << 16) | 17, 1,                                              // OpCapability Shader
+    (6u << 16) | 11, 1, 0x4c534c47, 0x6474732e, 0x3035342e, 0,       // %1 = OpExtInstImport "GLSL.std.450"
+    (3u << 16) | 14, 0, 1,                                           // OpMemoryModel Logical GLSL450
+    (7u << 16) | 15, 0, 4, 0x6e69616d, 0, 10, 11,                    // OpEntryPoint Vertex %4 "main" %10 %11
+    (4u << 16) | 71, 10, 11, 0,                                      // OpDecorate %10 BuiltIn Position
+    (4u << 16) | 71, 11, 30, 1,                                      // OpDecorate %11 Location 1
+    (4u << 16) | 71, 13, 1, 0,                                       // OpDecorate %13 SpecId 0 (dm_gl_depth)
+    (2u << 16) | 19, 2,                                              // %2 = OpTypeVoid
+    (3u << 16) | 33, 3, 2,                                           // %3 = OpTypeFunction %2
+    (3u << 16) | 22, 6, 32,                                          // %6 = OpTypeFloat 32
+    (4u << 16) | 23, 7, 6, 4,                                        // %7 = OpTypeVector %6 4
+    (4u << 16) | 32, 8, 3, 7,                                        // %8 = OpTypePointer Output %7
+    (4u << 16) | 59, 8, 10, 3,                                       // %10 = OpVariable %8 Output (Position)
+    (4u << 16) | 59, 8, 11, 3,                                       // %11 = OpVariable %8 Output (Location 1)
+    (2u << 16) | 20, 12,                                             // %12 = OpTypeBool
+    (3u << 16) | 49, 12, 13,                                         // %13 = OpSpecConstantFalse %12
+    (4u << 16) | 43, 6, 14, 0x3f000000u,                             // %14 = OpConstant %6 0.5
+    (3u << 16) | 46, 7, 15,                                          // %15 = OpConstantNull %7
+    (5u << 16) | 54, 2, 4, 0, 3,                                     // %4 = OpFunction %2 None %3
+    (2u << 16) | 248, 5,                                             // %5 = OpLabel
+    (3u << 16) | 62, 10, 15,                                         // OpStore %10 %15
+    (3u << 16) | 62, 11, 15,                                         // OpStore %11 %15
+    (4u << 16) | 61, 7, 20, 10,                                      // %20 = OpLoad %7 %10 (gl_depth start)
+    (5u << 16) | 81, 6, 21, 20, 2,                                   // %21 = OpCompositeExtract %6 %20 2
+    (5u << 16) | 81, 6, 22, 20, 3,                                   // %22 = OpCompositeExtract %6 %20 3
+    (5u << 16) | 133, 6, 23, 22, 14,                                 // %23 = OpFMul %6 %22 %14
+    (8u << 16) | 12, 6, 24, 1, 50, 21, 14, 23,                       // %24 = OpExtInst %6 %1 Fma %21 %14 %23
+    (6u << 16) | 169, 6, 25, 13, 24, 21,                             // %25 = OpSelect %6 %13 %24 %21
+    (6u << 16) | 82, 7, 26, 25, 20, 2,                               // %26 = OpCompositeInsert %7 %25 %20 2
+    (3u << 16) | 62, 10, 26,                                         // OpStore %10 %26 (gl_depth store)
+    (1u << 16) | 253,                                                // OpReturn
+    (1u << 16) | 56,                                                 // OpFunctionEnd
+};
 static void t_rewrite(int val) {
     size_t n = sizeof SPV_TRI_VERT / 4, on = 0; char err[256];
     // location 0 (the module's vec4) as xyz into buffer 0; all of it, its x, and two components of location 5 (which the module lacks) into buffer 1
@@ -71,6 +125,28 @@ static void t_rewrite(int val) {
         CHECK(count_dec(o, on, 30, 1) == count_dec(SPV_TRI_VERT, n, 30, 1) + 1 && count_dec(o, on, 30, 4) == 1, "the new outputs take the free locations 1 to 4");
         if (val) CHECK(validate(o, on, "selftest vertex with capture"), "valid SPIR-V");
         size_t on2 = 0; CHECK(!vka_spv_xfb(o, on, &L, 16, &on2, err, sizeof err), "a module that already captures is refused");
+        free(o);
+    }
+    // BuiltIn Position (in gl_PerVertex struct) + generic Location 0 on SPV_TRI_VERT
+    vka_tf_layout LP = {.stride = {24}, .n = {2}, .loc = {{VKA_TF_LOC_POSITION, 0}}, .comp = {{3, 3}}};
+    o = vka_spv_xfb(SPV_TRI_VERT, n, &LP, 16, &on, err, sizeof err);
+    CHECK(o, "selftest vertex with BuiltIn Position not rewritten: %s", err);
+    if (o) {
+        CHECK(count_op(o, on, 65) == count_op(SPV_TRI_VERT, n, 65) + count_op(SPV_TRI_VERT, n, 253), "OpAccessChain added for gl_PerVertex Position member");
+        CHECK(count_op(o, on, 59) == count_op(SPV_TRI_VERT, n, 59) + 2, "two new variables");
+        CHECK(count_dec(o, on, 37, 24) == 2 && count_dec(o, on, 35, 0) == 1 && count_dec(o, on, 35, 12) == 1, "XfbStride 24, Offsets 0 and 12");
+        if (val) CHECK(validate(o, on, "selftest vertex with gl_PerVertex Position capture"), "valid SPIR-V");
+        free(o);
+    }
+    // Bare BuiltIn Position + Location 1 with gl_depth tail: capture must happen BEFORE gl_depth's OpStore %10 %26
+    vka_tf_layout LG = {.stride = {24}, .n = {2}, .loc = {{VKA_TF_LOC_POSITION, 1}}, .comp = {{3, 3}}};
+    o = vka_spv_xfb(SPV_POS_GLDEPTH, sizeof SPV_POS_GLDEPTH / 4, &LG, 16, &on, err, sizeof err);
+    CHECK(o, "bare Position + gl_depth shader not rewritten: %s", err);
+    if (o) {
+        CHECK(on >= 5 && o[on - 5] == ((3u << 16) | 62) && o[on - 4] == 10 && o[on - 3] == 26 && o[on - 2] == ((1u << 16) | 253),
+              "gl_depth OpStore remains immediately before OpReturn so Position is captured before gl_depth");
+        CHECK(count_op(o, on, 62) == count_op(SPV_POS_GLDEPTH, sizeof SPV_POS_GLDEPTH / 4, 62) + 2, "two capture stores inserted");
+        if (val) CHECK(validate(o, on, "bare Position with gl_depth capture"), "valid SPIR-V");
         free(o);
     }
     CHECK(!vka_spv_xfb(SPV_TRI_VERT, n, &L, 3, &on, err, sizeof err) && err[0], "no free location below the limit: refused (%s)", err);

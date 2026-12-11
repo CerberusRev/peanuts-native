@@ -46,8 +46,11 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | PhysX completion task release | race | gap | judgement | 1 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | a lifetime race in the game's own completion task (its release slot serves this one vtable) |
 | `build` → `game` | render intervals, the forced-interval flag and the render-wait timeout | frame rate | gap | judgement | 1 | [Fire Emblem: Three Houses](../../dm/games/010055D009F78000/README.md) | the game's own tables, flag and timeout |
 | `build` → `game` | render thread state set before its done event | race | gap | judgement | 1 | [DEAD OR ALIVE Xtreme 3 Scarlet](../../dm/games/01009CC00C97C000/README.md) | the game's own race: its render thread stores the state its frame request checks after the done event, not before |
-| `build` → `sdk` | rows the rules would add the alignment cuts to (2d369d99, 12f16103, 311deab1) | address space | blocked: the games that reach them (Pokémon Brilliant Diamond, Monster Hunter Rise, 13 Sentinels: Aegis Rim; Brain Memory Training Academy; Ace Attorney Investigations Collection) have no Mac build: run one per build with the alignment cuts | checked: the rules resolved on each build's sdk, 2026-10-29 and 2026-10-30 | 17 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | the rules give these builds the same node area cut and the three alignment cuts more; each row keeps the alignment out |
-| `build` → `sdk` | rows of builds not on the game drive (9c73fb73, e01950c5) | address space | blocked: no copy on the drive to compare | judgement | 2 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | likely what the rules give (each names one of their implementations) |
+| `build` → `sdk` | rows the rules would add the alignment cuts to (2d369d99, 12f16103, 311deab1) | address space | blocked: the games that reach them (Pokémon Brilliant Diamond, Monster Hunter Rise, 13 Sentinels: Aegis Rim; Brain Memory Training Academy; Ace Attorney Investigations Collection) have no Mac build: run one per build with the alignment cuts | checked: the rules resolved on each build's sdk, 2026-10-29 and 2026-10-30 | 18 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | the rules give these builds the same node area cut and the three alignment cuts more; each row keeps the alignment out |
+| `build` → `engine` | Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait | power | blocked: each new build needs the wrapper and original instruction checked | checked: timed and untimed SDK calls verified in the executable, with elevated PreLoad CPU time in the original Odin trace | 9 | [GRISAIA PHANTOM TRIGGER 01&02](../../dm/games/01009D7011B02000/README.md); [GRISAIA PHANTOM TRIGGER 03](../../dm/games/01005250123B8000/README.md); [GRISAIA PHANTOM TRIGGER 04](../../dm/games/0100D970123BA000/README.md); [GRISAIA PHANTOM TRIGGER 05](../../dm/games/01002330123BC000/README.md); [GRISAIA PHANTOM TRIGGER 06](../../dm/games/0100240013AE8000/README.md); [GRISAIA PHANTOM TRIGGER 07](../../dm/games/01002EF014DA2000/README.md); [GRISAIA PHANTOM TRIGGER 08](../../dm/games/0100C38019CE4000/README.md); [GRISAIA PHANTOM TRIGGER 5.5](../../dm/games/0100CAF013AE6000/README.md); [THE GRISAIA TRILOGY](../../dm/games/01003B300E4AA000/README.md) | The timed wait wrapper discards its timeout. A bounded SDK wait lets the background thread sleep and still wake when the event fires |
+| `build` → `engine` | Prototype LightEvent timed polling backoff | power | blocked: a new build needs its wait wrapper and original instruction checked | checked: verified in five main builds on the 0.1.x fork, with cooler play reported for four on the AYN Odin2 Portal | 7 | [CLANNAD](../../dm/games/0100A3A00CC7E000/README.md); [CLANNAD Side Stories](../../dm/games/01007B501372C000/README.md); [Little Busters! Converted Edition](../../dm/games/0100943010310000/README.md); [LOOPERS](../../dm/games/010062A0178A8000/README.md); [LUNARiA -Virtualized Moonchild-](../../dm/games/010020901D47E000/README.md); [Stella of The End](../../dm/games/01007200201C8000/README.md); [Summer Pockets REFLECTION BLUE](../../dm/games/0100273013ECA000/README.md) | these builds share an event wrapper that turns a timed wait into a zero-timeout poll |
+| `build` → `sdk` | rows of builds not on the game drive (9c73fb73, e01950c5) | address space | blocked: no copy on the drive to compare | judgement | 4 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | likely what the rules give (each names one of their implementations) |
+| `build` → `engine` | Tamsoft LoadThread idle sleep backoff | power | blocked: a new build needs its LoadStep1 offsets, original instructions, and SleepThread stub checked | checked: verified on the 0.1.x fork in SENRAN KAGURA Reflexions 1.0.1 and Peach Ball 1.0.2 on an Odin2 Portal | 2 | [SENRAN KAGURA Peach Ball](../../dm/games/0100D1800D902000/README.md); [SENRAN KAGURA Reflexions](../../dm/games/0100E0C00ADAC000/README.md) | these builds share a background LoadThread that polls both queues while idle |
 | `build` → `game` | Game Freak's frame time of present interval 2 at a fixed address (Pokémon Sword and Shield) | frame rate | blocked: one version of each game on hand | checked: Sword main a3b75bcd3311385a and Shield main a16802625e7826bf (1.3.2): the same offset in both | 2 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md); [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the game's own table of frame times by present interval (16666667, 33333334, 50000000 ... ns as 64-bit words), which a search for those values could find in any build |
 | `build` → `sdk` | VammManager node area and alignment, SDK 4.4.0 (9de92bad) | address space | blocked: one game ships it | judgement | 1 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | an older implementation no rule covers (its large regions aligned to 32 MB, not the rules' 2 MB); a rule once a second game ships it |
 | `build` → `engine` | Criterion's 60 fps mode, frame ticks and game step at fixed addresses | frame rate | blocked: one game on that engine here | judgement | 1 | [Need For Speed™ Hot Pursuit Remastered](../../dm/games/010029B0118E8000/README.md) | the studio's engine, which its other games ship |
@@ -65,6 +68,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | Grezzo's frame controller least and most extra vsyncs behind a fixed global (Link's Awakening) | frame rate | blocked: one build on hand | checked: main 909e904af78ac1b8 (1.1.0), where the row was found; another project describes the same bytes for 1.0.1 | 1 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | the game's own frame controller: its clamp to the two bytes and the game manager's pointer are plain code a function fingerprint could find |
 | `build` → `game` | Grezzo's frame governor enable and last-frame-slow bytes at a fixed address (Echoes of Wisdom) | frame rate | blocked: one build on hand | checked: main 9f221e1afa65ba54 (1.1.0), where the row was found | 1 | [The Legend of Zelda: Echoes of Wisdom](../../dm/games/01008CF01BAAC000/README.md) | the game's own frame governor, rewritten since Link's Awakening (no least and most bytes): the game manager is a static object the frame task's code names, which a function fingerprint could find |
 | `build` → `game` | step four opening stadium crowd texture tracks | rendering | blocked: one build checked. Other stadium scenes use other tracks | checked: Sword 1.3.2 main on AYN Thor, Turnip 27.0.0-R2 at 60 fps and Game owned 30 | 1 | [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the opening uses discrete atlas rows, and its float sampler blends between them at 60 fps |
+| `build` → `game` | Tamsoft CRendSpanMgr 30 fps busy-wait sleep | power | blocked: a new build needs its CRendSpanMgr::Wait body and timer and SleepThread stubs checked | checked: verified on the 0.1.x fork in SENRAN KAGURA Peach Ball 1.0.2 on an Odin2 Portal | 1 | [SENRAN KAGURA Peach Ball](../../dm/games/0100D1800D902000/README.md) | Peach Ball spins on GetSystemTick and ConvertToTimeSpan in 30 fps scenes |
 | `build` → `game` | the base clock uses the host frame step | frame rate | blocked: frame-step stubs have no function-matched form yet | judgement | 1 | [Paper Mario: The Origami King](../../dm/games/0100A3900C3E2000/README.md) | the native clock clamps the step to at least two vsyncs |
 | `build` → unreviewed | 60 fps: bypass UEngine::bUseFixedFrameRate (bit 6 of [GEngine+0x9c4]) in engine tick and battle step | frame rate | unreviewed | checked: v0 main (764daf48e0d3500e369c1baffa5159d6): all 11 bit-6 checks on [GEngine+0x9c4] verified on Android (60 fps at 1.00x battle clock speed) | 1 | [DRAGON BALL: Sparking! ZERO](../../dm/games/010035F022078000/README.md) | DefaultEngine.ini enables bUseFixedFrameRate=True with FixedFrameRate=30.0; bypassing all 11 bit-6 checks routes both UpdateTimeAndHandleMaxTickRate and the 60 Hz battle step onto the native 60 fps path |
 | `build` → unreviewed | cutscene frame time from the game clock at a 60 fps target | frame rate | unreviewed | judgement | 1 | [Metroid Dread](../../dm/games/010093801237C000/README.md) | the engine's per-frame function picks the cutscene's audio clock over the game clock by a predicate at a fixed offset |
@@ -74,9 +78,10 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 | Game | Cuts | Gates | Frame-step sites | Function-matched rules | Host rows | Binding |
 |---|---|---|---|---|---|---|
-| [Animal Crossing: New Horizons](#animal-crossing-new-horizons) | 0 | 0 | 0 | 0 | 0 | `build` |
 | [ASTRAL CHAIN](#astral-chain) | 0 | 0 | 112 | 0 | 0 | `build` → `game` |
 | [Batman: Arkham Knight](#batman-arkham-knight) | 0 | 0 | 0 | 0 | 0 | `game` ×2 |
+| [CLANNAD](#clannad) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
+| [CLANNAD Side Stories](#clannad-side-stories) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [DARK SOULS: REMASTERED](#dark-souls-remastered) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [DEAD OR ALIVE Xtreme 3 Scarlet](#dead-or-alive-xtreme-3-scarlet) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Digimon Story Time Stranger](#digimon-story-time-stranger) | 1 | 0 | 0 | 0 | 0 | `build` |
@@ -87,9 +92,20 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](#final-fantasy-tactics---the-ivalice-chronicles) | 4 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Fire Emblem Engage](#fire-emblem-engage) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [Fire Emblem: Three Houses](#fire-emblem-three-houses) | 7 | 0 | 0 | 0 | 0 | `build` → `game` |
+| [GRISAIA PHANTOM TRIGGER 01&02](#grisaia-phantom-trigger-0102) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
+| [GRISAIA PHANTOM TRIGGER 03](#grisaia-phantom-trigger-03) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
+| [GRISAIA PHANTOM TRIGGER 04](#grisaia-phantom-trigger-04) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
+| [GRISAIA PHANTOM TRIGGER 05](#grisaia-phantom-trigger-05) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
+| [GRISAIA PHANTOM TRIGGER 06](#grisaia-phantom-trigger-06) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
+| [GRISAIA PHANTOM TRIGGER 07](#grisaia-phantom-trigger-07) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
+| [GRISAIA PHANTOM TRIGGER 08](#grisaia-phantom-trigger-08) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
+| [GRISAIA PHANTOM TRIGGER 5.5](#grisaia-phantom-trigger-55) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [Hyrule Warriors: Age of Calamity](#hyrule-warriors-age-of-calamity) | 0 | 0 | 12 | 0 | 0 | `build` → `game` |
 | [Katamari Damacy REROLL](#katamari-damacy-reroll) | 0 | 0 | 0 | 0 | 0 | `game` |
+| [Little Busters! Converted Edition](#little-busters-converted-edition) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
+| [LOOPERS](#loopers) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Luigi's Mansion 3](#luigis-mansion-3) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
+| [LUNARiA -Virtualized Moonchild-](#lunaria--virtualized-moonchild-) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Mario Kart 8 Deluxe](#mario-kart-8-deluxe) | 318 | 231 | 0 | 0 | 0 | `build` → `game` |
 | [Metroid Dread](#metroid-dread) | 0 | 0 | 1 | 0 | 0 | `build` → unreviewed |
 | [Monster Hunter Rise](#monster-hunter-rise) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
@@ -105,21 +121,19 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Pokémon Shield](#pokémon-shield) | 4 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
 | [Pokémon Shining Pearl](#pokémon-shining-pearl) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Pokémon Sword](#pokémon-sword) | 2 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
+| [SENRAN KAGURA Peach Ball](#senran-kagura-peach-ball) | 0 | 0 | 0 | 0 | 2 | `build` → `engine`, `build` → `game` |
+| [SENRAN KAGURA Reflexions](#senran-kagura-reflexions) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
+| [Stella of The End](#stella-of-the-end) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Stray](#stray) | 1 | 0 | 0 | 0 | 0 | `build` → unreviewed |
+| [Summer Pockets REFLECTION BLUE](#summer-pockets-reflection-blue) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Taiko Risshiden V DX](#taiko-risshiden-v-dx) | 1 | 0 | 0 | 2 | 0 | `game` |
+| [THE GRISAIA TRILOGY](#the-grisaia-trilogy) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [The Legend of Zelda: Breath of the Wild](#the-legend-of-zelda-breath-of-the-wild) | 7 | 0 | 5 | 0 | 0 | `build` → `game` ×2 |
 | [The Legend of Zelda: Echoes of Wisdom](#the-legend-of-zelda-echoes-of-wisdom) | 0 | 0 | 0 | 0 | 1 | `build` → `game` |
 | [The Legend of Zelda: Link's Awakening](#the-legend-of-zelda-links-awakening) | 1 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
 | [The Legend of Zelda: Tears of the Kingdom](#the-legend-of-zelda-tears-of-the-kingdom) | 0 | 0 | 9 | 0 | 0 | `build` → `game` |
 
 ## Games
-
-### Animal Crossing: New Horizons
-
-[Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md), `01006F8002326000`, [patches.tsv](../../dm/games/01006F8002326000/patches.tsv).
-
-- **`build`**, frame rate, at goal, judgement: Animal Crossing: New Horizons' 60 fps variant (VARIANT_CUTS['60']: tmouh's ACNH 60 FPS + SpeedFix v1.4.5, speedfix60/main.tsv). A third-party mod's patch for one main build, used as its author made it: another main build needs the author's patch for that build
-
 
 ### ASTRAL CHAIN
 
@@ -254,6 +268,24 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`game`**, address space, at goal, checked: main 1.0.5: the rule's one site is the cut row's word (a4040014 at main+0x192ec14), with the object and vtable of game.tsv's ue_malloc row: GMalloc rule check: 1 setup. The rewriter's ue3_gmalloc rule finds UE3's GMalloc setup by its code in every main; the row only asks for the [RED] check
 
 
+### CLANNAD
+
+[CLANNAD](../../dm/games/0100A3A00CC7E000/README.md), `0100A3A00CC7E000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its wait wrapper and original instruction checked, checked: verified in five main builds on the 0.1.x fork, with cooler play reported for four on the AYN Odin2 Portal: Prototype LightEvent timed polling backoff. These builds share an event wrapper that turns a timed wait into a zero-timeout poll
+
+- **1.0.7 `main`** `cf385953…`
+  - host [loader.c:860](../../dm/host/loader.c#L860): k_prototype_wait
+
+### CLANNAD Side Stories
+
+[CLANNAD Side Stories](../../dm/games/01007B501372C000/README.md), `01007B501372C000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its wait wrapper and original instruction checked, checked: verified in five main builds on the 0.1.x fork, with cooler play reported for four on the AYN Odin2 Portal: Prototype LightEvent timed polling backoff. These builds share an event wrapper that turns a timed wait into a zero-timeout poll
+
+- **1.0.0 `main`** `ab53346d…`
+  - host [loader.c:859](../../dm/host/loader.c#L859): k_prototype_wait
+
 ### DARK SOULS: REMASTERED
 
 [DARK SOULS: REMASTERED](../../dm/games/01004AB00A260000/README.md), `01004AB00A260000`, [patches.tsv](../../dm/games/01004AB00A260000/patches.tsv).
@@ -371,6 +403,78 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - cut `+0x50f8f0`: render thread wait timeout: adrp x8,#0xcb7000 → fdiv s0,s8,s0 (1000/fps; the fmul by s8 that follows makes it µs)
   - cut `+0x50f8f4`: render thread wait timeout: ldr s8,[x8,#0xb50] → nop (moved up)
 
+### GRISAIA PHANTOM TRIGGER 01&02
+
+[GRISAIA PHANTOM TRIGGER 01&02](../../dm/games/01009D7011B02000/README.md), `01009D7011B02000`, [patches.tsv](../../dm/games/01009D7011B02000/patches.tsv).
+
+- **`build` → `engine`**, power, blocked: each new build needs the wrapper and original instruction checked, checked: timed and untimed SDK calls verified in the executable, with elevated PreLoad CPU time in the original Odin trace: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait. The timed wait wrapper discards its timeout. A bounded SDK wait lets the background thread sleep and still wake when the event fires
+
+- **1.0.1 `main`** `b240e414…` ([patches.tsv:2](../../dm/games/01009D7011B02000/patches.tsv#L2))
+  - cut `+0x1ac6ec`: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait
+
+### GRISAIA PHANTOM TRIGGER 03
+
+[GRISAIA PHANTOM TRIGGER 03](../../dm/games/01005250123B8000/README.md), `01005250123B8000`, [patches.tsv](../../dm/games/01005250123B8000/patches.tsv).
+
+- **`build` → `engine`**, power, blocked: each new build needs the wrapper and original instruction checked, checked: timed and untimed SDK calls verified in the executable: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait. The timed wait wrapper discards its timeout. A bounded SDK wait lets the background thread sleep and still wake when the event fires
+
+- **1.0.0 `main`** `ae6765c2…` ([patches.tsv:2](../../dm/games/01005250123B8000/patches.tsv#L2))
+  - cut `+0x1b792c`: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait
+
+### GRISAIA PHANTOM TRIGGER 04
+
+[GRISAIA PHANTOM TRIGGER 04](../../dm/games/0100D970123BA000/README.md), `0100D970123BA000`, [patches.tsv](../../dm/games/0100D970123BA000/patches.tsv).
+
+- **`build` → `engine`**, power, blocked: each new build needs the wrapper and original instruction checked, checked: timed and untimed SDK calls verified in the executable: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait. The timed wait wrapper discards its timeout. A bounded SDK wait lets the background thread sleep and still wake when the event fires
+
+- **1.0.1 `main`** `bf6e3763…` ([patches.tsv:2](../../dm/games/0100D970123BA000/patches.tsv#L2))
+  - cut `+0x1c040c`: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait
+
+### GRISAIA PHANTOM TRIGGER 05
+
+[GRISAIA PHANTOM TRIGGER 05](../../dm/games/01002330123BC000/README.md), `01002330123BC000`, [patches.tsv](../../dm/games/01002330123BC000/patches.tsv).
+
+- **`build` → `engine`**, power, blocked: each new build needs the wrapper and original instruction checked, checked: timed and untimed SDK calls verified in the executable: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait. The timed wait wrapper discards its timeout. A bounded SDK wait lets the background thread sleep and still wake when the event fires
+
+- **1.0.0 `main`** `d8302e24…` ([patches.tsv:2](../../dm/games/01002330123BC000/patches.tsv#L2))
+  - cut `+0x1c2a3c`: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait
+
+### GRISAIA PHANTOM TRIGGER 06
+
+[GRISAIA PHANTOM TRIGGER 06](../../dm/games/0100240013AE8000/README.md), `0100240013AE8000`, [patches.tsv](../../dm/games/0100240013AE8000/patches.tsv).
+
+- **`build` → `engine`**, power, blocked: each new build needs the wrapper and original instruction checked, checked: timed and untimed SDK calls verified in the executable: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait. The timed wait wrapper discards its timeout. A bounded SDK wait lets the background thread sleep and still wake when the event fires
+
+- **1.0.0 `main`** `b6448ef9…` ([patches.tsv:2](../../dm/games/0100240013AE8000/patches.tsv#L2))
+  - cut `+0x217cac`: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait
+
+### GRISAIA PHANTOM TRIGGER 07
+
+[GRISAIA PHANTOM TRIGGER 07](../../dm/games/01002EF014DA2000/README.md), `01002EF014DA2000`, [patches.tsv](../../dm/games/01002EF014DA2000/patches.tsv).
+
+- **`build` → `engine`**, power, blocked: each new build needs the wrapper and original instruction checked, checked: timed and untimed SDK calls verified in the executable: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait. The timed wait wrapper discards its timeout. A bounded SDK wait lets the background thread sleep and still wake when the event fires
+
+- **1.0.0 `main`** `59e53f77…` ([patches.tsv:2](../../dm/games/01002EF014DA2000/patches.tsv#L2))
+  - cut `+0x1e9688`: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait
+
+### GRISAIA PHANTOM TRIGGER 08
+
+[GRISAIA PHANTOM TRIGGER 08](../../dm/games/0100C38019CE4000/README.md), `0100C38019CE4000`, [patches.tsv](../../dm/games/0100C38019CE4000/patches.tsv).
+
+- **`build` → `engine`**, power, blocked: each new build needs the wrapper and original instruction checked, checked: timed and untimed SDK calls verified in the executable: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait. The timed wait wrapper discards its timeout. A bounded SDK wait lets the background thread sleep and still wake when the event fires
+
+- **1.0.0 `main`** `21b6b4ab…` ([patches.tsv:2](../../dm/games/0100C38019CE4000/patches.tsv#L2))
+  - cut `+0x1ec184`: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait
+
+### GRISAIA PHANTOM TRIGGER 5.5
+
+[GRISAIA PHANTOM TRIGGER 5.5](../../dm/games/0100CAF013AE6000/README.md), `0100CAF013AE6000`, [patches.tsv](../../dm/games/0100CAF013AE6000/patches.tsv).
+
+- **`build` → `engine`**, power, blocked: each new build needs the wrapper and original instruction checked, checked: timed and untimed SDK calls verified in the executable: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait. The timed wait wrapper discards its timeout. A bounded SDK wait lets the background thread sleep and still wake when the event fires
+
+- **1.0.0 `main`** `2f7ff74d…` ([patches.tsv:2](../../dm/games/0100CAF013AE6000/patches.tsv#L2))
+  - cut `+0x1c2fbc`: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait
+
 ### Hyrule Warriors: Age of Calamity
 
 [Hyrule Warriors: Age of Calamity](../../dm/games/01002B00111A2000/README.md), `01002B00111A2000`, [patches.tsv](../../dm/games/01002B00111A2000/patches.tsv).
@@ -399,6 +503,24 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`game`**, race, at goal, checked: the shared finder matches all 94 offsets and replacement words in the Katamari Damacy 1.2 main: ThreadedStreamBuffer rule check: 94 loads. The shared rewriter applies the load-acquires; this profile checks the count measured for its own main
 
 
+### Little Busters! Converted Edition
+
+[Little Busters! Converted Edition](../../dm/games/0100943010310000/README.md), `0100943010310000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its wait wrapper and original instruction checked, checked: verified in five main builds on the 0.1.x fork, with cooler play reported for four on the AYN Odin2 Portal: Prototype LightEvent timed polling backoff. These builds share an event wrapper that turns a timed wait into a zero-timeout poll
+
+- **1.0.0 `main`** `df3fab24…`
+  - host [loader.c:862](../../dm/host/loader.c#L862): k_prototype_wait
+
+### LOOPERS
+
+[LOOPERS](../../dm/games/010062A0178A8000/README.md), `010062A0178A8000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its wait wrapper and original instruction checked, checked: verified in five main builds on the 0.1.x fork, with cooler play reported for four on the AYN Odin2 Portal: Prototype LightEvent timed polling backoff. These builds share an event wrapper that turns a timed wait into a zero-timeout poll
+
+- **1.0.1 `main`** `fe6c7706…`
+  - host [loader.c:858](../../dm/host/loader.c#L858): k_prototype_wait
+
 ### Luigi's Mansion 3
 
 [Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md), `0100DCA0064A6000`.
@@ -407,6 +529,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 - **1.4.0 `main`** `79e5950f…`
   - profile [game.tsv:46](../../dm/games/0100DCA0064A6000/game.tsv#L46): engine frame limit set to fps_target (profile fps_lock row): NLG frame limiter target
+
+### LUNARiA -Virtualized Moonchild-
+
+[LUNARiA -Virtualized Moonchild-](../../dm/games/010020901D47E000/README.md), `010020901D47E000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its wait wrapper and original instruction checked, checked: verified in five main builds on the 0.1.x fork, with cooler play reported for four on the AYN Odin2 Portal: Prototype LightEvent timed polling backoff. These builds share an event wrapper that turns a timed wait into a zero-timeout poll
+
+- **1.0.0 `main`** `eb351bc2…`
+  - host [loader.c:857](../../dm/host/loader.c#L857): k_prototype_wait
 
 ### Mario Kart 8 Deluxe
 
@@ -1142,6 +1273,35 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - cut `+0x1900f30`: guard the opening tracks and keep the original float interpolation for other tracks
   - profile [game.tsv:49](../../dm/games/0100ABF008968000/game.tsv#L49): engine frame limit set to fps_target (profile fps_lock row): Game Freak frame time of interval 2
 
+### SENRAN KAGURA Peach Ball
+
+[SENRAN KAGURA Peach Ball](../../dm/games/0100D1800D902000/README.md), `0100D1800D902000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its LoadStep1 offsets, original instructions, and SleepThread stub checked, checked: verified on the 0.1.x fork in SENRAN KAGURA Reflexions 1.0.1 and Peach Ball 1.0.2 on an Odin2 Portal: Tamsoft LoadThread idle sleep backoff. These builds share a background LoadThread that polls both queues while idle
+- **`build` → `game`**, power, blocked: a new build needs its CRendSpanMgr::Wait body and timer and SleepThread stubs checked, checked: verified on the 0.1.x fork in SENRAN KAGURA Peach Ball 1.0.2 on an Odin2 Portal: Tamsoft CRendSpanMgr 30 fps busy-wait sleep. Peach Ball spins on GetSystemTick and ConvertToTimeSpan in 30 fps scenes
+
+- **1.0.2 `main`** `7f8af438…`
+  - host [loader.c:907](../../dm/host/loader.c#L907): k_tamsoft_load_wait
+  - host [loader.c:971](../../dm/host/loader.c#L971): k_tamsoft_span_wait
+
+### SENRAN KAGURA Reflexions
+
+[SENRAN KAGURA Reflexions](../../dm/games/0100E0C00ADAC000/README.md), `0100E0C00ADAC000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its LoadStep1 offsets, original instructions, and SleepThread stub checked, checked: verified on the 0.1.x fork in SENRAN KAGURA Reflexions 1.0.1 and Peach Ball 1.0.2 on an Odin2 Portal: Tamsoft LoadThread idle sleep backoff. These builds share a background LoadThread that polls both queues while idle
+
+- **1.0.1 `main`** `ee0b4308…`
+  - host [loader.c:903](../../dm/host/loader.c#L903): k_tamsoft_load_wait
+
+### Stella of The End
+
+[Stella of The End](../../dm/games/01007200201C8000/README.md), `01007200201C8000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its wait wrapper and original instruction checked, checked: verified in five main builds on the 0.1.x fork, with cooler play reported for four on the AYN Odin2 Portal: Prototype LightEvent timed polling backoff. These builds share an event wrapper that turns a timed wait into a zero-timeout poll
+
+- **1.0.0 `main`** `346f0e1d…`
+  - host [loader.c:863](../../dm/host/loader.c#L863): k_prototype_wait
+
 ### Stray
 
 [Stray](../../dm/games/010075101EF84000/README.md), `010075101EF84000`, [patches.tsv](../../dm/games/010075101EF84000/patches.tsv).
@@ -1150,6 +1310,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 - **1.0.0 `main`** `0dbe0a90…` ([patches.tsv:6](../../dm/games/010075101EF84000/patches.tsv#L6))
   - cut `+0x41c5bcc`: rodata ASCII bUseFixedFrameRate -> xUseFixedFrameRate
+
+### Summer Pockets REFLECTION BLUE
+
+[Summer Pockets REFLECTION BLUE](../../dm/games/0100273013ECA000/README.md), `0100273013ECA000`.
+
+- **`build` → `engine`**, power, blocked: a new build needs its wait wrapper and original instruction checked, checked: verified in five main builds on the 0.1.x fork, with cooler play reported for four on the AYN Odin2 Portal: Prototype LightEvent timed polling backoff. These builds share an event wrapper that turns a timed wait into a zero-timeout poll
+
+- **1.0.1 `main`** `c6bee3d1…`
+  - host [loader.c:861](../../dm/host/loader.c#L861): k_prototype_wait
 
 ### Taiko Risshiden V DX
 
@@ -1161,6 +1330,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - cut `+0x443fac`: frame limiter threshold: N × tick frequency / 60 (umulh by 1/60 → udiv by 60), then 0 when N = 1 (cmp w20, #1; csel x20, xzr, x8, eq): one vsync a frame is the present pacing's; N = 2 keeps the 2 ms rounds
 - **function-matched** (`main` of builds without CUTS): frame limiter threshold: 0 when N = 1: 1 function, 1 cut
 - **function-matched** (`main` of builds without CUTS): frame limiter threshold: 0 when N = 1: 1 function, 1 cut
+
+### THE GRISAIA TRILOGY
+
+[THE GRISAIA TRILOGY](../../dm/games/01003B300E4AA000/README.md), `01003B300E4AA000`, [patches.tsv](../../dm/games/01003B300E4AA000/patches.tsv).
+
+- **`build` → `engine`**, power, blocked: each new build needs the wrapper and original instruction checked, checked: timed and untimed SDK calls verified in the executable, with elevated PreLoad CPU time in the original Odin trace: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait. The timed wait wrapper discards its timeout. A bounded SDK wait lets the background thread sleep and still wake when the event fires
+
+- **1.0.2 `main`** `0ba8bfa3…` ([patches.tsv:2](../../dm/games/01003B300E4AA000/patches.tsv#L2))
+  - cut `+0x17eb6c`: Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait
 
 ### The Legend of Zelda: Breath of the Wild
 
@@ -1241,10 +1419,10 @@ Cuts of Nintendo SDK `sdk` builds ([sdk_patches.tsv](../../dm/tools/sdk_patches.
 - **sdk** `311deab1…` ([sdk_patches.tsv:29](../../dm/tools/sdk_patches.tsv#L29)): Ace Attorney Investigations Collection 1.0.0.2, Europa 1.4.0, ROMANCE OF THE THREE KINGDOMS 8 REMAKE 1.1.3, SONIC X SHADOW GENERATIONS - Sonic Generations 1.1.0, SONIC X SHADOW GENERATIONS 1.1.0
   - cut `+0x139468`: AddressRegionManager constructor: node area limit mov w8,#0x3fe00000 → mov w8,#0x3e00000
   - cut `+0x1394fc`: AddressRegionManager constructor: length of the node area registered as an occupied region mov w9,#0x3fe00000 → mov w9,#0x3e00000
-- **sdk** `12f16103…` ([sdk_patches.tsv:35](../../dm/tools/sdk_patches.tsv#L35)): Brain Memory Training Academy 1.0.0, Pepper Grinder 1.0.4, Unicorn Overlord (Asia) 1.05, Unicorn Overlord 1.05
+- **sdk** `12f16103…` ([sdk_patches.tsv:35](../../dm/tools/sdk_patches.tsv#L35)): Brain Memory Training Academy 1.0.0, LUNARiA -Virtualized Moonchild- 1.0.0, Pepper Grinder 1.0.4, Unicorn Overlord (Asia) 1.05, Unicorn Overlord 1.05
   - cut `+0x134778`: AddressRegionManager constructor: node area limit mov w8,#0x3fe00000 → mov w8,#0x3e00000
   - cut `+0x13480c`: AddressRegionManager constructor: length of the node area registered as an occupied region mov w9,#0x3fe00000 → mov w9,#0x3e00000
-- **sdk** `9c73fb73…` ([sdk_patches.tsv:40](../../dm/tools/sdk_patches.tsv#L40)): Patrick's Parabox 1.0.1
+- **sdk** `9c73fb73…` ([sdk_patches.tsv:40](../../dm/tools/sdk_patches.tsv#L40)): CHAOS;CHILD 1.0.1, CHAOS;HEAD NOAH 1.0.3, Patrick's Parabox 1.0.1
   - cut `+0x37c3b0`: AddressRegionManager constructor: node area limit mov w8,#0x3fe00000 → mov w8,#0x3e00000
   - cut `+0x37c44c`: AddressRegionManager constructor: length of the node area registered as an occupied region mov w9,#0x3fe00000 → mov w9,#0x3e00000
 - **sdk** `e01950c5…` ([sdk_patches.tsv:46](../../dm/tools/sdk_patches.tsv#L46)): Hollow Knight: Silksong 1.0.30000
@@ -1314,8 +1492,8 @@ Profile keys (`game.tsv`) whose value changes what the host does, set away from 
 | `fps_modes 30,40,60` | [Batman: Arkham Asylum](../../dm/games/0100E870163CA000/README.md), [Batman: Arkham City](../../dm/games/01003F00163CE000/README.md), [Outer Wilds](../../dm/games/01003DC0144B6000/README.md) | `game`, at goal | restrict the launcher to rates reviewed for this game |
 | `ue_texture_pool 1000` | [Borderlands 3 Ultimate Edition](../../dm/games/01009970122E4000/README.md), [DRAGON BALL: Sparking! ZERO](../../dm/games/010035F022078000/README.md), [DRAGON QUEST VII Reimagined](../../dm/games/0100A9D01C446000/README.md) | `game`, at goal | the game's own budget, raised to its Windows value |
 | `fps_modes 20,30,60` | [Kirby Star Allies](../../dm/games/01007E3006DDA000/README.md), [STAR OCEAN THE SECOND STORY R](../../dm/games/010065301A2E0000/README.md), [The Binding of Isaac: Afterbirth+](../../dm/games/010021C000B6A000/README.md), [TRIANGLE STRATEGY](../../dm/games/0100CC80140F8000/README.md) | `game`, at goal | restrict the launcher to rates reviewed for this game |
-| `fps_target 30` | [Borderlands 3 Ultimate Edition](../../dm/games/01009970122E4000/README.md), [EA SPORTS FC 27](../../dm/games/0100C49025D3E000/README.md), [NBA 2K26](../../dm/games/0100CBF022E18000/README.md), [Paper Mario: The Origami King](../../dm/games/0100A3900C3E2000/README.md) | `game`, at goal | a choice per game |
-| `fps_modes 60` | [AI: THE SOMNIUM FILES - nirvanA Initiative](../../dm/games/0100713016CCC000/README.md), [Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md), [Devil May Cry 3 Special Edition](../../dm/games/01007B600D5BC000/README.md), [DRAGON BALL: Sparking! ZERO](../../dm/games/010035F022078000/README.md), [K-Pop Rising - Dream to Shine](../../dm/games/0100C9302832C000/README.md), [Mega Man 11](../../dm/games/0100B0C0086B0000/README.md) | `game`, at goal | restrict the launcher to rates reviewed for this game |
+| `fps_modes 60` | [AI: THE SOMNIUM FILES - nirvanA Initiative](../../dm/games/0100713016CCC000/README.md), [Devil May Cry 3 Special Edition](../../dm/games/01007B600D5BC000/README.md), [DRAGON BALL: Sparking! ZERO](../../dm/games/010035F022078000/README.md), [K-Pop Rising - Dream to Shine](../../dm/games/0100C9302832C000/README.md), [Mega Man 11](../../dm/games/0100B0C0086B0000/README.md) | `game`, at goal | restrict the launcher to rates reviewed for this game |
+| `fps_target 30` | [Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md), [Borderlands 3 Ultimate Edition](../../dm/games/01009970122E4000/README.md), [EA SPORTS FC 27](../../dm/games/0100C49025D3E000/README.md), [NBA 2K26](../../dm/games/0100CBF022E18000/README.md), [Paper Mario: The Origami King](../../dm/games/0100A3900C3E2000/README.md) | `game`, at goal | a choice per game |
 | `fps_modes 20,30,40,45,60` | [DRAGON QUEST I & II HD-2D Remake](../../dm/games/0100D7C01F254000/README.md), [FANTASY LIFE i: The Girl Who Steals Time](../../dm/games/0100755017EE0000/README.md), [LEGO 2K Drive](../../dm/games/0100739018020000/README.md), [Mario & Luigi: Brothership](../../dm/games/01006D0017F7A000/README.md), [Minecraft Dungeons II](../../dm/games/0100A7C01B792000/README.md), [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (01005A20190A6000)](../../dm/games/01005A20190A6000/README.md), [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (0100D2D0190A4000)](../../dm/games/0100D2D0190A4000/README.md) | `game`, at goal | restrict the launcher to rates reviewed for this game |
 | `op_mode handheld` | [Balatro](../../dm/games/0100CD801CE5E000/README.md), [Big Brain Academy: Brain vs. Brain](../../dm/games/0100620012D6E000/README.md), [Captain Toad: Treasure Tracker](../../dm/games/01009BF0072D4000/README.md), [Fire Emblem: Three Houses](../../dm/games/010055D009F78000/README.md), [Pokémon: Let's Go, Eevee!](../../dm/games/0100187003A36000/README.md), [Pokémon: Let's Go, Pikachu!](../../dm/games/010003F003A34000/README.md), [Rhythm Heaven Groove](../../dm/games/0100D9F01D474000/README.md), [Super Mario Galaxy](../../dm/games/010099C022B96000/README.md), [Super Mario Galaxy 2](../../dm/games/0100FD8022DAA000/README.md), [Taiko Risshiden V DX](../../dm/games/0100346017304000/README.md) | `game`, at goal | the game's controls (handheld: the touch screen instead of a gyro pointer) |
 | `fps_modes 30,60` | [Bayonetta 3](../../dm/games/01004A4010FEA000/README.md), [Crash Bandicoot N. Sane Trilogy](../../dm/games/0100D1B006744000/README.md), [Doraemon Story of Seasons - Friends of the Great Kingdom](../../dm/games/01009B50139A8000/README.md), [Hyrule Warriors: Age of Calamity](../../dm/games/01002B00111A2000/README.md), [One Piece Pirate Warriors 4](../../dm/games/01008FE00E2F6000/README.md), [Paper Mario: The Origami King](../../dm/games/0100A3900C3E2000/README.md), [Paper Mario: The Thousand-Year Door](../../dm/games/0100ECD018EBE000/README.md), [The Hundred Line -Last Defense Academy-](../../dm/games/010093C0215B4000/README.md), [The Legend of Heroes: Trails beyond the Horizon](../../dm/games/01007B102141A000/README.md), [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md), [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md), [Xenoblade Chronicles 3](../../dm/games/010074F013262000/README.md), [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | `game`, at goal | restrict the launcher to rates reviewed for this game |
@@ -1348,7 +1526,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [TRIANGLE STRATEGY](../../dm/games/0100CC80140F8000/README.md) | `pso_async=off` | choice | Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame | Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm: the opening map drawn white; the player may still turn them on | — |
 | [Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md) | `DM_LM3_FIXED_RES` | choice | option_patch words that pin the game's render scale and its docked cap to 1.0 (theboy181's Disable Dynamic Resolution, and the live scale pinned, #398) | a player choice since 0.1.11 (a steady full size for more GPU time): the profile no longer turns it on for every player. Image families (DM_VK_IMG_FAMILY) cover the memory growth, the late view-format remake (DM_VK_VIEW_RELIST) the unbound 3D texture at dynamic resolution, and a lift and room change showed no doubled picture (owner check 2026-12-08) | — |
 
-### Profile code: 27 enhance, 0 repair
+### Profile code: 26 enhance, 0 repair
 
 | Game | Patch | Class | Why | Retired by |
 |---|---|---|---|---|
@@ -1361,7 +1539,6 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [DARK SOULS: REMASTERED](../../dm/games/01004AB00A260000/README.md) | frame limiter 30 → 60 fps and the 1/60 update step | enhance | 60 fps: the console runs it at 30 | — |
 | [Fire Emblem: Three Houses](../../dm/games/010055D009F78000/README.md) | render intervals, the forced-interval flag and the render-wait timeout | enhance | every update shown: 60 fps where the console presents 30 | — |
 | [NieR:Automata The End of YoRHa Edition (010056B015FE8000)](../../dm/games/010056B015FE8000/README.md) | 60 fps intervals and dynamic-resolution constants | enhance | 60 fps and its dynamic-resolution floor: the console runs it at 30 | — |
-| [Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md) | Animal Crossing: New Horizons' 60 fps variant (VARIANT_CUTS['60']: tmouh's ACNH 60 FPS + SpeedFix v1.4.5, speedfix60/main.tsv) | enhance | a 60 fps mod the player picks (a variant) | — |
 | [ASTRAL CHAIN](../../dm/games/01007300020FA000/README.md) | 60 fps frame step (112 sites) | enhance | 60 fps: the console runs it at 30 | — |
 | [Stray](../../dm/games/010075101EF84000/README.md) | rename bUseFixedFrameRate INI lookup key to xUseFixedFrameRate | enhance | 60 fps: the game's fixed 30 | — |
 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | interval controller: the lower bound and the GPU-time path | enhance | sead's interval controller let to 60 fps: the console runs it at 30 | — |
@@ -1380,14 +1557,23 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [Paper Mario: The Thousand-Year Door](../../dm/games/0100ECD018EBE000/README.md) | frame step floor 2 → 1 vsync, and its frame step | enhance | 60 fps: the console runs it at 30 | — |
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 
-### Profile code, the game's own defects: 5 compat
+### Profile code, the game's own defects: 14 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
 | Game | Patch | Why (the evidence) |
 |---|---|---|
+| [GRISAIA PHANTOM TRIGGER 05](../../dm/games/01002330123BC000/README.md) | Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait | a game wrapper discards its requested timed wait and polls the SDK with a zero timeout |
+| [GRISAIA PHANTOM TRIGGER 06](../../dm/games/0100240013AE8000/README.md) | Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait | a game wrapper discards its requested timed wait and polls the SDK with a zero timeout |
+| [GRISAIA PHANTOM TRIGGER 07](../../dm/games/01002EF014DA2000/README.md) | Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait | a game wrapper discards its requested timed wait and polls the SDK with a zero timeout |
 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](../../dm/games/010038B015560000/README.md) | job pool wake-up | the game's job pool puts a job in one worker's own queue and signals one shared auto-clear event, assuming the worker that slept first is that worker; Horizon's condition wake (priority, then FIFO) has no target worker and the host's matches Mesosphere's (peanuts-docs/reference/threads.md, 'One auto-clear event shared by a pool's workers'; dm/tools/check_thread_cuts.py): a lost wake-up and a boot hang in 4 of 6 Mac runs, the game's own bug |
+| [THE GRISAIA TRILOGY](../../dm/games/01003B300E4AA000/README.md) | Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait | a game wrapper discards its requested timed wait and polls the SDK with a zero timeout |
+| [GRISAIA PHANTOM TRIGGER 03](../../dm/games/01005250123B8000/README.md) | Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait | a game wrapper discards its requested timed wait and polls the SDK with a zero timeout |
 | [Digimon Story Time Stranger](../../dm/games/010062E01FE0C000/README.md) | animation job pool: the wait no longer tidies the job vectors it may empty under running workers (crash at main+0xb7f958 / +0xb7f980, the picture stopping) | the game's pool wait tidies its job vectors holding neither mutex while PoseWorker threads on other cores take and move jobs: the waiting main thread is pinned to core 0 (mask 0x1, with PoseWorker01), PoseWorker00 to core 2 (mask 0x4) and PoseWorker02 runs on any core (mask 0x7), so the tidy and the workers legally overlap on Horizon and no scheduling retires it. AYN Thor A/B, 2026-12-08: with the cut 3/3 boots clean; without it 3/4 stopped (the main thread in the wait at main+0xb7f16c); without it and with the core lock held for good (DM_CORE_PREEMPT=lock, DM_CORE_LOCK_SECS=0) 4/8 stopped the same way (peanuts-docs/reference/threads.md, 'Job vectors emptied by a tidy while workers take from them') |
 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | PhysX completion task release | a lifetime race in the game's PhysX completion task: the worker's release destroys the task after the unlock that lets the main thread rebuild it; the workers (cores 1 / 2) and the main thread (mask 0x7) legally overlap on Horizon, so no scheduling retires it (peanuts-docs/reference/threads.md, 'Late PhysX task destructor after the unlock'; dm/tools/check_thread_cuts.py replays the late release to the same null load) |
 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md) | dress-up slots: an empty slot skips the call that reads its handle | the game's dress-up function reads an outfit part's handle without checking that the part has loaded: a null read 1.5 s into the title screen, 2 of 12 cold boots measured by nx2android on Pokémon Sword on another handheld; no load pace is a Horizon guarantee; not seen on the AYN Thor here: kept as a guard |
 | [DEAD OR ALIVE Xtreme 3 Scarlet](../../dm/games/01009CC00C97C000/README.md) | render thread state set before its done event | the game's render thread signals its done event, then stores the state its frame request checks: a request that reads the earlier state is dropped for good, and the window lies between two guest instructions, which no host scheduling can keep closed (a Unicorn replay of the game's own loop and request leaves state 2 and the flag set, as both reporters' DM_STALL_DUMP dumps of GitHub issue #1547 show; peanuts-docs/reference/threads.md, 'A frame request dropped while the render thread is between its two state stores') |
+| [GRISAIA PHANTOM TRIGGER 01&02](../../dm/games/01009D7011B02000/README.md) | Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait | a game wrapper discards its requested timed wait and polls the SDK with a zero timeout |
+| [GRISAIA PHANTOM TRIGGER 08](../../dm/games/0100C38019CE4000/README.md) | Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait | a game wrapper discards its requested timed wait and polls the SDK with a zero timeout |
+| [GRISAIA PHANTOM TRIGGER 5.5](../../dm/games/0100CAF013AE6000/README.md) | Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait | a game wrapper discards its requested timed wait and polls the SDK with a zero timeout |
+| [GRISAIA PHANTOM TRIGGER 04](../../dm/games/0100D970123BA000/README.md) | Give Prototype's zero-timeout LightEvent poll a 1.05 ms wait | a game wrapper discards its requested timed wait and polls the SDK with a zero timeout |

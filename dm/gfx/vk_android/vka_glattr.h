@@ -12,6 +12,8 @@
 #define VKG_OPENGL_ES3_BIT 0x0040
 #define VKG_OPENGL_API 0x30A2
 #define VKG_OPENGL_ES_API 0x30A0
+#define VKG_CONTEXT_MAJOR 0x3098
+#define VKG_CONTEXT_MINOR 0x30FB
 #define VKG_CONTEXT_FLAGS 0x30FC
 #define VKG_CONTEXT_PROFILE_MASK 0x30FD
 #define VKG_FORWARD_COMPATIBLE_BIT 0x0002
@@ -30,12 +32,18 @@ static inline int vkg_config_attrs(const int32_t *in, int32_t *out, int cap) {
     out[k] = VKG_NONE;
     return k / 2;
 }
-// The game's context attributes without the desktop ones: the profile mask goes, the flags lose forward compatibility; the rest (the version it asks for) as they are
+// The game's context attributes without the desktop ones: the profile mask goes, the flags lose forward compatibility, and desktop GL 4.x / >3.2 versions clamp to ES 3.2
 static inline int vkg_context_attrs(const int32_t *in, int32_t *out, int cap) {
+    int32_t maj = 0;
+    for (int i = 0; in && in[i] != VKG_NONE; i += 2) if (in[i] == VKG_CONTEXT_MAJOR) maj = in[i + 1];
     int k = 0;
     for (int i = 0; in && in[i] != VKG_NONE && k + 2 < cap; i += 2) {
         if (in[i] == VKG_CONTEXT_PROFILE_MASK) continue;
-        out[k] = in[i]; out[k + 1] = in[i] == VKG_CONTEXT_FLAGS ? in[i + 1] & ~VKG_FORWARD_COMPATIBLE_BIT : in[i + 1];
+        int32_t v = in[i + 1];
+        if (in[i] == VKG_CONTEXT_FLAGS) v &= ~VKG_FORWARD_COMPATIBLE_BIT;
+        else if (in[i] == VKG_CONTEXT_MAJOR && v > 3) v = 3;
+        else if (in[i] == VKG_CONTEXT_MINOR && (maj > 3 || (maj == 3 && v > 2))) v = 2;
+        out[k] = in[i]; out[k + 1] = v;
         k += 2;
     }
     out[k] = VKG_NONE;

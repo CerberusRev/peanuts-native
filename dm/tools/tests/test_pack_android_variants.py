@@ -238,6 +238,7 @@ def load_patches():   # the profile's patches.tsv rows, as patch_nso.py takes th
 
 
 class AnimalCrossing(unittest.TestCase):
+    @unittest.skipUnless((ACNH / 'patches.tsv').is_file(), 'the fork uses the standard Animal Crossing profile')
     def test_the_variant_cuts_are_the_mods_rows_for_303_only(self):
         m = load_patches()
         self.assertEqual(list(m.VARIANT_CUTS), ['60'])
@@ -254,6 +255,7 @@ class AnimalCrossing(unittest.TestCase):
         for rel, sha in pins.items():
             self.assertEqual(hashlib.sha256((ACNH / rel).read_bytes()).hexdigest(), sha, rel)
 
+    @unittest.skipUnless((ACNH / 'patches.tsv').is_file(), 'the fork uses the standard Animal Crossing profile')
     def test_the_game_data_rows(self):
         frs = romfs_rows.load(ACNH / 'speedfix60/romfs.tsv')
         self.assertEqual(sorted(f.path for f in frs), ['Bcsv/ItemNpcFtrActionParam.bcsv', 'Bcsv/ItemNpcWherearenFtrActionParam.bcsv', 'Bcsv/NpcInterest.bcsv', 'Pack/StaticParam.pack'])
@@ -261,6 +263,7 @@ class AnimalCrossing(unittest.TestCase):
         self.assertLess(new, sum(f.new_size for f in frs) // 4, 'only changed bytes, no whole game file')
         self.assertLess((ACNH / 'speedfix60/romfs.tsv').stat().st_size, 512 * 1024)
 
+    @unittest.skipUnless((ACNH / 'patches.tsv').is_file(), 'the fork uses the standard Animal Crossing profile')
     def test_the_licence_notice(self):
         n = (ACNH / 'speedfix60/NOTICE.md').read_text(encoding='utf-8')
         for want in ('CC BY-NC 4.0', 'tmouh', 'https://github.com/tmouh/acnh-60fps', 'v1.4.5', 'https://creativecommons.org/licenses/by-nc/4.0/', 'converted', 'unchanged',
@@ -270,6 +273,7 @@ class AnimalCrossing(unittest.TestCase):
             self.assertIn('NOTICE.md', (ACNH / 'speedfix60' / f).read_text(encoding='utf-8').splitlines()[0], f + ' points to the notice')
         self.assertIn('CC BY-NC 4.0', (ACNH / 'patches.tsv').read_text(encoding='utf-8'))
 
+    @unittest.skipUnless((ACNH / 'patches.tsv').is_file(), 'the fork uses the standard Animal Crossing profile')
     def test_credits(self):
         for f, want in ((ACNH / 'README.md', 'tmouh'), (REPO / 'README.md', 'tmouh'), (REPO / 'android/NOTICE.md', 'tmouh'),
                         (REPO / 'android/app/src/main/java/dev/peanuts/ui/AboutData.java', '{"ACNH 60 FPS + SpeedFix", "tmouh\'s 60 fps for Animal Crossing", "CC BY-NC 4.0", "https://github.com/tmouh/acnh-60fps"}')):
@@ -279,6 +283,11 @@ class AnimalCrossing(unittest.TestCase):
 
     def test_profile_rows(self):
         t = (ACNH / 'game.tsv').read_text(encoding='utf-8')
+        if not (ACNH / 'patches.tsv').is_file():
+            self.assertIn('\nfps_target\t30\n', t)
+            self.assertNotRegex(t, r'(?m)^variant(?:_romfs)?\t')
+            self.assertFalse(list((ACNH / 'speedfix60').glob('*')))
+            return
         for row in ('fps_limit_present\t1', 'fps_modes\t60', 'variant\t60\tmain\t60fps', 'variant_romfs\t60\tspeedfix60/romfs.tsv'):
             self.assertIn('\n' + row + '\n', t)
         self.assertNotRegex(t, r'(?m)^fps_limit\t', 'no fps_limit: opt-in present pacing (60 fps by default since 0.1.8)')

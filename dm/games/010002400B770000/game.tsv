@@ -1,0 +1,34 @@
+# Digimon Survive, Switch update 1.0.5 (v327680), Nintendo SDK 12.3.6.
+
+# ---- Identity ----
+title_id	010002400B770000
+program_id	010002400B770000
+
+# ---- App ----
+name	Digimon Survive
+ipa	DigimonSurvive.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v327680	1.0.5	main=da7031694c1a704fa38932d01bad1ae0	subsdk0=c21e6cdb086c7734345cb677057749f0	sdk=26dfae95ca29ae3c49dfd84d69f8b7fd
+package	v327680
+shader_versions	v327680
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/MOVIE/Switch/common/movie001_jp.mp4
+zip_store	.assets:.dat:.mp4:.ress:.metallib
+
+# ---- Memory ----
+# the NPDM declares 16 MB of system resource (virtual address memory) and main sets a heap: a 5 GB block with a large alias region; the heap check sizes the heap region from the heap the game asks for
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 16 MB of system resource
+sys_resource	0x1000000
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Digimon Survive shaders

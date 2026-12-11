@@ -33,7 +33,7 @@ enum { WS_S = 1440, WS_O = 384, WS_W = 480, WS_IN = 8192, WS_OUT = 8192 };
 #define Q_HI 1.05
 #define T_LO 0.5
 #define T_HI 1.03
-#define P_LO 0.99                // the resampler's share of the tempo (pitch)
+#define P_LO 0.985               // the resampler's share of the tempo (pitch; 1.5 % covers 59.2 Hz panels like the Odin 2 Portal)
 #define TAU_S 2.0                // the lead is taken back over this long
 #define LEAD_RESET_NS 400000000.0   // a lead this large is not drift: start over
 #define SLEW_PER_S 0.30
@@ -47,12 +47,12 @@ static _Atomic uint64_t g_rs_t;   // the last resync seen while the game ran slo
 static float g_h[PH + 1][TAPS];
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 static struct { uint64_t real, game; } g_hist[HIST]; static int g_hn, g_hw;
-static uint64_t g_last_sample, g_last_step, g_last_log, g_prev_game;
+static uint64_t g_last_sample, g_last_step, g_last_log, g_prev_game, g_audren_last;
 static double g_t = 1.0, g_q = 1.0, g_e, g_force;
 static _Atomic uint64_t g_qs_bits;   // the pace smoothed over about 2 s (for pn_as_resync, which runs on the game's thread)
 static double g_qs = 1.0;
 static int was_coupled;   // the mode tempo_step last ran in (render threads, under g_mu)
-static _Atomic uint64_t g_t_bits;
+static _Atomic uint64_t g_t_bits, g_direct_t_bits;
 
 typedef struct {
     // resampler
@@ -103,7 +103,7 @@ static void cfg(void) {
     // own rate the game itself runs slower, and following it in full slowed and stretched the sound (Breath of the Wild, Tears of the Kingdom at a 30 fps cap)
     if (on == 2) atomic_store(&g_coupled, 1);
     AS_LOG("peanuts: the sound follows the game's pace: %s", on == 0 ? "off (PN_AUDIO_FOLLOW=0)" : on == 2 ? "in full (PN_AUDIO_FOLLOW=2)"
-           : "within 1 % (PN_AUDIO_FOLLOW=1; 2 follows in full, 0 off)");
+           : "within 1.5 % (PN_AUDIO_FOLLOW=1; 2 follows in full, 0 off)");
     atomic_store_explicit(&g_on, on, memory_order_release);
     pthread_mutex_unlock(&g_cfg_mu);
 }
@@ -248,8 +248,14 @@ int pn_audio_follow(int index, int16_t *buf, int n, int cap) {
     as_t *s = g_st[index];
     if (!s && !(s = g_st[index] = calloc(1, sizeof *s))) return n;
     pthread_mutex_lock(&g_mu);
-    tempo_step(mono_ns(), n * (1e9 / RATE), index == 0);
+    uint64_t now = mono_ns();
+    if (index == 0) g_audren_last = now;
+    tempo_step(now, n * (1e9 / RATE), index == 0);
     double t = g_t;
+    if (index == 0) {
+        double dt = clampd(t, P_LO, 1.0); uint64_t db; memcpy(&db, &dt, 8);
+        atomic_store_explicit(&g_direct_t_bits, db, memory_order_relaxed);
+    }
     pthread_mutex_unlock(&g_mu);
     double p = clampd(t, P_LO, 1.0), w = t / p;
     if (fabs(w - 1) < 1e-9) w = 1.0;
@@ -268,6 +274,20 @@ int pn_audio_follow(int index, int16_t *buf, int n, int cap) {
 
 double pn_as_ratio(void) { uint64_t b = atomic_load_explicit(&g_t_bits, memory_order_relaxed); double r; memcpy(&r, &b, 8); return b ? r : 1.0; }
 
+void pn_as_direct_step(double consumed_ns) {
+    cfg();
+    if (!g_on) return;
+    uint64_t now = mono_ns();
+    pthread_mutex_lock(&g_mu);
+    int master = !g_audren_last || now - g_audren_last > 100000000ull;
+    if (master) tempo_step(now, consumed_ns, 1);
+    double dt = clampd(g_t, P_LO, 1.0); uint64_t db; memcpy(&db, &dt, 8);
+    atomic_store_explicit(&g_direct_t_bits, db, memory_order_relaxed);
+    pthread_mutex_unlock(&g_mu);
+}
+
+double pn_as_direct_ratio(void) { uint64_t b = atomic_load_explicit(&g_direct_t_bits, memory_order_relaxed); double r; memcpy(&r, &b, 8); return b ? r : 1.0; }
+
 void pn_as_resync(uint64_t now_ns) {
     cfg();
     if (g_on != 1 || atomic_load(&g_told)) return;
@@ -285,7 +305,7 @@ void pn_as_force(double t) { pthread_mutex_lock(&g_mu); g_force = t > 0 ? t : 0;
 void pn_as_reset(void) {
     pthread_mutex_lock(&g_mu);
     for (int i = 0; i < AS_R; i++) { free(g_st[i]); g_st[i] = NULL; }
-    g_hn = g_hw = 0; g_last_sample = g_last_step = g_last_log = g_prev_game = 0; g_t = 1.0; g_q = 1.0; g_qs = 1.0; atomic_store(&g_qs_bits, 0); g_e = 0; g_force = 0; was_coupled = 0; g_on = -1; atomic_store(&g_told, 0); atomic_store(&g_coupled, 0); atomic_store(&g_rs_t, 0);
-    atomic_store(&g_t_bits, 0); atomic_store(&g_game_ns, 0); atomic_store(&g_last_frame_ns, 0);
+    g_hn = g_hw = 0; g_last_sample = g_last_step = g_last_log = g_prev_game = g_audren_last = 0; g_t = 1.0; g_q = 1.0; g_qs = 1.0; atomic_store(&g_qs_bits, 0); g_e = 0; g_force = 0; was_coupled = 0; g_on = -1; atomic_store(&g_told, 0); atomic_store(&g_coupled, 0); atomic_store(&g_rs_t, 0);
+    atomic_store(&g_t_bits, 0); atomic_store(&g_direct_t_bits, 0); atomic_store(&g_game_ns, 0); atomic_store(&g_last_frame_ns, 0);
     pthread_mutex_unlock(&g_mu);
 }

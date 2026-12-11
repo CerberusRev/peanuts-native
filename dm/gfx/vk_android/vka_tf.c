@@ -24,7 +24,7 @@
 #define VKA_TF_KEY_XOR 0x5846425f43415054ull   // a capture variant's key: its base shader's key XOR this
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 // Capture layouts by library key, noted at nvnProgramSetShaders (the game's threads); st: 1 read, -1 a form not known
-typedef struct { uint64_t key; int st; vka_tf_layout L; } lay_ent;
+typedef struct { uint64_t key; int st; vka_tf_layout L; char *why; } lay_ent;   // why: a form not known, described (vka_tf_layout_explain), else NULL
 static lay_ent *g_lay; static int g_nlay, g_clay;
 // The variants made, by base shader (v NULL: refused, logged); the replay thread makes them, a module-making thread reads L by v's key (vka_tf_prep). Smoother next
 // start (learning on, vka_pso.c sw_tf_*) also makes one ahead on a prewarm thread with the layout an earlier run noted (learned: vka_tf_learned); its first use by a draw
@@ -35,14 +35,17 @@ static uint32_t g_max_loc, g_max_stride, g_max_bufs; static VkDeviceSize g_max_s
 static pthread_once_t g_caps_once = PTHREAD_ONCE_INIT;   // (caps: the replay thread and the prewarm's)
 
 void nvn_tf_ctl_note(const uint8_t key[8], const void *control) {   // hle_nvn.c, for each stage of a program whose key was made (the section is readable for 0x760 bytes there)
-    lay_ent e; e.st = vka_tf_layout_read(control, 0x760, &e.L);
+    lay_ent e; e.st = vka_tf_layout_read(control, 0x760, &e.L); e.why = NULL;
     if (!e.st) return;
     e.key = vka_shlib_key(key);
     pthread_mutex_lock(&g_mu);
     int i = 0; while (i < g_nlay && g_lay[i].key != e.key) i++;
     if (i == g_nlay && g_nlay < 16384) {
         if (g_nlay == g_clay) { int c = g_clay ? 2 * g_clay : 64; lay_ent *n = realloc(g_lay, (size_t)c * sizeof *n); if (n) { g_lay = n; g_clay = c; } }
-        if (g_nlay < g_clay) g_lay[g_nlay++] = e;
+        if (g_nlay < g_clay) {
+            if (e.st < 0) { char why[640]; vka_tf_layout_explain(control, 0x760, why, sizeof why); e.why = strdup(why); }   // (the section is readable only here)
+            g_lay[g_nlay++] = e;
+        }
     }
     pthread_mutex_unlock(&g_mu);
 }
@@ -92,13 +95,16 @@ static vka_shader *variant(vka_shader *s, const vka_tf_layout **L) {
     }
     if (nv == NVAR) { VRED_ONCE("transform feedback: more than %d capturing vertex shaders: the rest are not captured", NVAR); return NULL; }
     caps();
-    vka_shader *v = NULL; vka_tf_layout lay = {0}; int st = 0; char err[256] = "";   // (lay is kept with a refused shader too: never left unset)
+    vka_shader *v = NULL; vka_tf_layout lay = {0}; int st = 0; char err[768] = "";   // (lay is kept with a refused shader too: never left unset)
     pthread_mutex_lock(&g_mu);
-    for (int i = 0; i < g_nlay; i++) if (g_lay[i].key == s->key) { st = g_lay[i].st; lay = g_lay[i].L; break; }
+    for (int i = 0; i < g_nlay; i++) if (g_lay[i].key == s->key) {
+        st = g_lay[i].st; lay = g_lay[i].L;
+        if (st < 0) snprintf(err, sizeof err, "its control section's capture layout has a form not known (%s)", g_lay[i].why ? g_lay[i].why : "not described");
+        break;
+    }
     pthread_mutex_unlock(&g_mu);
     if (!st) snprintf(err, sizeof err, "no capture layout was noted for it (its control section declares none, or its program came from a capture file)");
-    else if (st < 0) snprintf(err, sizeof err, "its control section's capture layout has a form not known");
-    else v = make_variant(s, &lay, err, sizeof err);
+    else if (st > 0) v = make_variant(s, &lay, err, sizeof err);
     if (v) VLOG("transform feedback: vertex shader %016llx captures %u + %u + %u + %u outputs into buffers of stride %u / %u / %u / %u", (unsigned long long)s->key,
                 lay.n[0], lay.n[1], lay.n[2], lay.n[3], lay.stride[0], lay.stride[1], lay.stride[2], lay.stride[3]);
     else VRED("transform feedback: vertex shader %016llx is not captured: %s", (unsigned long long)s->key, err);

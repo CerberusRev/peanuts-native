@@ -326,6 +326,46 @@ One row per profile; the notes are each profile's `README.md`.
 | [Xenoblade Chronicles X: Definitive Edition](0100453019AA8000/README.md) | `0100453019AA8000` | 1.0.2 (experimental) | 19.3.2 | Monolith's engine | NVN <!-- PEANUTS: nxnative-derived profile; experimental Android title/movie tests --> |
 | [Yoru, Tomosu](0100C2901153C000/README.md) | `0100C2901153C000` | v0 (base, Japanese release) | 9.5.0 | Nippon Ichi Software's engine on nn::gfx (NintendoWare Atk / Font) | NVN |
 | [Yoshi's Crafted World](01006000040C2000/README.md) | `01006000040C2000` | 1.0.1 | 4.4.1 | Unreal Engine 4.18 era (Good-Feel) | NVN |
+| [Senren \* Banka](01005F80166FA000/README.md) | `01005F80166FA000` | v327680 | 13.3.5 | Unity 2020.3.30f1 IL2CPP | NVN |
+| [TSUKIHIME -A piece of blue glass moon-](010057A01E4D4000/README.md) | `010057A01E4D4000` | 1.0.2 | 17.5.4 | TYPE-MOON's engine | NVN <!-- PEANUTS: nxnative profile for Android testing --> |
+| [Witch on the Holy Night](010012A017F18000/README.md) | `010012A017F18000` | 1.0.3 | 14.3.0 | Visual novel engine | NVN |
+| [Aokana - Four Rhythms Across the Blue](0100990011866000/README.md) | `0100990011866000` | 1.02 | 10.4.1 | Unity 2018.4.30f1 IL2CPP, FMOD | NVN |
+| [CLANNAD Side Stories](01007B501372C000/README.md) | `01007B501372C000` | 1.0.0 | 10.8.2 | Prototype visual novel engine | NVN |
+| [CLANNAD](0100A3A00CC7E000/README.md) | `0100A3A00CC7E000` | 1.0.7 | 6.6.0 | Prototype visual novel engine | NVN |
+| [LOOPERS](010062A0178A8000/README.md) | `010062A0178A8000` | 1.0.1 | 13.3.0 | Prototype visual novel engine | NVN |
+| [LUNARiA -Virtualized Moonchild-](010020901D47E000/README.md) | `010020901D47E000` | 1.0.0 | 16.2.4 | Prototype visual novel engine | NVN |
+| [Summer Pockets REFLECTION BLUE](0100273013ECA000/README.md) | `0100273013ECA000` | 1.0.1 | 10.8.2 | Prototype visual novel engine | NVN |
+| [CHAOS;HEAD NOAH](0100C17017CBC000/README.md) | `0100C17017CBC000` | 1.0.3 (Odin 2 Portal, Turnip) | 13.3.7 | MAGES. visual novel engine | NVN |
+| [Digimon Survive (Japanese release)](010002400B770000/README.md) | `010002400B770000` | 1.0.5 (Odin 2 Portal, Turnip) | 12.3.6 | Unity 2019.4.29f1 IL2CPP, FMOD | NVN |
+| [Muv-Luv Remastered](0100F3F01D6EE000/README.md) | `0100F3F01D6EE000` | 1.1.12 (Odin 2 Portal, Qualcomm) | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
+| [CHAOS;CHILD](0100837017CBA000/README.md) | `0100837017CBA000` | 1.0.1 (Odin 2 Portal, Turnip) | 13.3.7 | MAGES. visual novel engine | NVN |
+| [Fate/stay night REMASTERED](010023301E41C000/README.md) | `010023301E41C000` | 1.4.2 b391 (Odin 2 Portal, EGL/GLES) | 16.2.6 | TYPE-MOON's Fuzz engine | OpenGL |
+| [ATRI -My Dear Moments-](0100215015C20000/README.md) | `0100215015C20000` | 1.0.1 (Odin 2 Portal, EGL/GLES) | 11.4.0 | Visual novel engine | OpenGL |
+| [Etrian Odyssey HD](01007FC017FE2000/README.md) | `01007FC017FE2000` | 1.0.3 | 13.3.5 | Unity 2020.3.33f1 IL2CPP, FMOD | NVN |
+| [Etrian Odyssey II HD](0100680017FE4000/README.md) | `0100680017FE4000` | 1.0.3 | 13.3.5 | Unity 2020.3.33f1 IL2CPP, FMOD | NVN |
+| [Etrian Odyssey III HD](010078A017FE6000/README.md) | `010078A017FE6000` | 1.0.3a | 13.3.5 | Unity 2020.3.33f1 IL2CPP, FMOD | NVN |
+| [Muv-Luv Alternative REMASTERED](01005BD01D6F0000/README.md) | `01005BD01D6F0000` | 1.1.20 | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
+| [MELTY BLOOD: TYPE LUMINA](01001E30126A0000/README.md) | `01001E30126A0000` | 1.4.6 | 11.4.9 | French-Bread / DELiGHTWORKS engine | NVN |
+| [Little Busters! Converted Edition](0100943010310000/README.md) | `0100943010310000` | 1.0.0 | 8.3.2 | Prototype visual novel engine | NVN |
+| [Stella of The End](01007200201C8000/README.md) | `01007200201C8000` | 1.0.0 | 18.3.2 | Prototype visual novel engine | NVN |
+| [Hyperdimension Neptunia Unlimited](01005A901EE3E000/README.md) | `01005A901EE3E000` | 1.03 | 21.4.4 | Unity 6000.3.13f1 IL2CPP, CRIWARE, FMOD | NVN |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 00 REMASTERED](010079701DBEA000/README.md) | `010079701DBEA000` | 1.5.19 | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 01 REMASTERED](0100B0F01DBEC000/README.md) | `0100B0F01DBEC000` | 1.5.19 | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 02 REMASTERED](0100C7701DBEE000/README.md) | `0100C7701DBEE000` | 1.5.19 | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
+| [Muv-Luv Unlimited: THE DAY AFTER - Episode 03 REMASTERED](0100A7501DBF0000/README.md) | `0100A7501DBF0000` | 1.5.19 | 16.2.6 | AGES Mk2 (`smash` / EGSL-to-SPIR-V) | Vulkan |
+| [Neptunia x SENRAN KAGURA: Ninja Wars](01008D0016AF4000/README.md) | `01008D0016AF4000` | 1.0.0 | 12.3.9 | Tamsoft engine | NVN |
+| [SENRAN KAGURA Peach Ball](0100D1800D902000/README.md) | `0100D1800D902000` | 1.0.2 | 5.4.0 | Honey∞Parade Games / Tamsoft engine | NVN |
+| [SENRAN KAGURA Reflexions](0100E0C00ADAC000/README.md) | `0100E0C00ADAC000` | 1.0.1 | 3.4.0 | Honey∞Parade Games / Tamsoft engine | NVN |
+| [SNK HEROINES Tag Team Frenzy](010027F00AD6C000/README.md) | `010027F00AD6C000` | 1.40 | 4.5.0 | SNK proprietary engine | NVN |
+| [Grisaia Phantom Trigger 05](01002330123BC000/README.md) | `01002330123BC000` | 1.0.0 | 9.5.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 06](0100240013AE8000/README.md) | `0100240013AE8000` | 1.0.0 | 10.8.2 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 07](01002EF014DA2000/README.md) | `01002EF014DA2000` | 1.0.0 | 14.3.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [The Grisaia Trilogy](01003B300E4AA000/README.md) | `01003B300E4AA000` | 1.0.2 | 8.3.2 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 03](01005250123B8000/README.md) | `01005250123B8000` | 1.0.0 | 9.5.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 01 & 02](01009D7011B02000/README.md) | `01009D7011B02000` | 1.0.1 | 9.5.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 08](0100C38019CE4000/README.md) | `0100C38019CE4000` | 1.0.0 | 14.3.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 5.5](0100CAF013AE6000/README.md) | `0100CAF013AE6000` | 1.0.0 | 10.8.2 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
+| [Grisaia Phantom Trigger 04](0100D970123BA000/README.md) | `0100D970123BA000` | 1.0.1 | 9.5.0 | Prototype visual novel engine | NVN <!-- PEANUTS: provisional --> |
 
 ## Keys
 

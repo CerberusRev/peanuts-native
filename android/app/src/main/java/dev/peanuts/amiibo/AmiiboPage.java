@@ -127,8 +127,10 @@ public final class AmiiboPage {
             PUi.add(body, PUi.small(a, "AmiiboAPI lists no amiibo for this game. It looked for one, so any of yours can be placed."), 14)
                     .setPadding(PUi.dp(a, 4), 0, PUi.dp(a, 4), 0);
         }
-        PUi.add(body, PUi.small(a, (AmiiboSwitch.picturesOn(a) ? "Pictures and names come from AmiiboAPI."
-                : "Names come from AmiiboAPI's list in the app. Its pictures show once you turn them on in Settings › Users › amiibo pictures.")
+        String attribution = "Names come from AmiiboAPI's list in the app.";
+        if (AmiiboSwitch.picturesOn(a)) attribution = "Pictures and names come from AmiiboAPI.";
+        else if (AmiiboSwitch.picturesAvailable()) attribution += " Its pictures show once you turn them on in Settings › Users › amiibo pictures.";
+        PUi.add(body, PUi.small(a, attribution
                 + " Each game keeps its own data on an amiibo; nothing is written to a figure."), 18)
                 .setPadding(PUi.dp(a, 4), 0, PUi.dp(a, 4), 0);
     }

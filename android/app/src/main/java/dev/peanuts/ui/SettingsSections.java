@@ -81,7 +81,9 @@ public final class SettingsSections {
             new Section("users", "Users", "user", "Who plays, and the Miis and amiibo games can use.",
                     new Group("Users", r("Users", "user")),
                     new Group("Miis", r("Miis", "mii")),
-                    new Group("amiibo", r("amiibo", "amiibo"), r("amiibo pictures", "amiibo"))),
+                    dev.peanuts.amiibo.AmiiboSwitch.picturesAvailable()
+                            ? new Group("amiibo", r("amiibo", "amiibo"), r("amiibo pictures", "amiibo"))
+                            : new Group("amiibo", r("amiibo", "amiibo"))),
             new Section("app", "App", "settings", "How the app looks and feels, its pop-ups, its in-game panel, and its updates.",
                     new Group("Look", r("Home view", "library"), r("Theme", "contrast")),
                     new Group("Feel", r("Haptics", "haptics"), r("Motion", "motion"), r("Sounds", "sound")),

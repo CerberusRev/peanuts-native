@@ -99,11 +99,11 @@ typedef struct thr {
     // SVC exit without G: bit 0 = inside an SVC, bit 1 = a pause was requested. The exit clears bit 0 with one compare-and-swap when bit 1 is clear, and takes G only otherwise;
     // the requester sets bit 1 and treats the thread as stopped only if bit 0 was set, so a thread it counts as stopped in an SVC cannot leave the SVC without G (svc_regs stays valid for GetThreadContext3)
     _Atomic int svc_state;
-    const uint32_t *whs; int whn;   // WaitSynchronization's handle array (guest memory, valid while the thread waits there): a signal wakes only waiters that hold the signalled object
+    const uint32_t *whs; int whn, widx;   // WaitSynchronization's handle array (guest memory, valid while waiting) and the handle index resolved at wake time (-1 if not signaled)
     int ctx_ok; uint64_t ctx_x[29], ctx_fp, ctx_lr, ctx_sp, ctx_pc; uint32_t ctx_pstate, ctx_fpcr, ctx_fpsr; __uint128_t ctx_v[32];
     pthread_cond_t pcv;
     uint32_t woke_by;          // the guest thread whose wake() ended the current wait (its handle; 0 = a host thread or a timeout)
-    uint64_t gw_ns, gw_max_ns; uint32_t gw_max_by; int gw_max_kind;
+    uint64_t gw_ns, gw_max_ns; uint32_t gw_max_by; int gw_max_kind, gw_max_woke;
     uint64_t gsl_ns, gnat_ns, gnat_t0;   // time in SleepThread's sleeps and in native HLE waits (dm_thread_native_wait) since the last dm_guest_wait_take   // time blocked in guest waits since the last dm_guest_wait_take, and the longest one (who ended it, its kind)
     // PEANUTS begin: for the state dump of a frozen game (svc_thread_dump), nothing here decides anything. w_t0 / w_ns: when the current guest wait began and its timeout
     // (block); w_dur: how long the last one lasted; held_by: the thread this one's same-core handoff is waiting for (dm_yield_to_core_peers); nmade: threads this one's
@@ -514,7 +514,7 @@ static int64_t block(thr_t *t, int kind, int64_t ns) {
     int64_t r = block_wait(t, kind, ns);
     uint64_t d = now_ns() - t0; t->gw_ns += d;
     t->w_dur += d;   // PEANUTS: for the thread's SVC history (svc_thread)
-    if (d > t->gw_max_ns) { t->gw_max_ns = d; t->gw_max_by = t->woke ? t->woke_by : 0; t->gw_max_kind = kind; }
+    if (d > t->gw_max_ns) { t->gw_max_ns = d; t->gw_max_by = t->woke ? t->woke_by : 0; t->gw_max_kind = kind; t->gw_max_woke = t->woke; }
     return r;
 }
 static int64_t block_wait(thr_t *t, int kind, int64_t ns) {
@@ -953,7 +953,7 @@ static void ctx_fill(const thr_t *t, hz_ctx_t *o) {   // holding G, t is stopped
 // DM_HITCH_DUMP=<ms>[:<s>] (diagnostic): when no frame has been presented for <ms>, from <s> seconds after the start on, log every guest thread once per stall: priority, core and
 // mask, what it waits on, its last SVC and call site, and where it is (pc, lr and the frame-pointer chain: up to 8 guest frames, the host frames above them; x0-x2 and x19-x25
 // when it runs guest code), read with the thread suspended for a moment. At most 24 stalls per run. It found Breath of the Wild's job queue poll (patch_nso.py "Spin waits")
-_Atomic uint64_t dm_present_ns;   // nvn_mtl.m present_enqueue (every graphics API): when the last present was made (host monotonic ns)
+_Atomic uint64_t dm_present_ns;   // when the backend last received a present (host monotonic ns)
 typedef struct {   // what one dump line needs, copied under G so that a thread that exits meanwhile is not read
     uint32_t handle, svc; int prio, core, rs, sleeping, host_work, wkind;
     uint64_t mask, waddr, wkey, lr;
@@ -1089,17 +1089,31 @@ static int sig_obj(uint32_t h, int *bad) {    // 1 = signaled (holding G)
     default: *bad = 1; return 0;
     }
 }
-// A synchronization object became signaled (an event, or a thread that exited): wake the WaitSynchronization waiters whose handle set holds it, so they re-check (holding G).
-// It used to wake every such waiter on every signal; each then re-checked its handles and went back to sleep, a wake-up per waiting thread per signal
-static void wake_sync_waiters(const void *obj) {
-    for (thr_t *w = g_wait; w; ) { thr_t *n = w->next;
-        if (w->wkind == 4) { int hit = !w->whs;
-            for (int i = 0; i < w->whn && !hit; i++) { unsigned k = w->whs[i] - 0x1000; hit = k > 0 && k < MAX_H && g_h[k].obj == obj; }
-            if (hit) wake(w, -1); }
-        w = n; }
+// PEANUTS(upstream-candidate) begin: wake WaitSynchronization waiters in FIFO arrival order (wseq ascending) and resolve each waiter's
+// signaled handle index at signal time, matching Horizon's KSynchronizationObject (Mesosphere LinkNode appends to the tail and
+// NotifyAvailable walks head-to-tail, calling SetSyncedIndex + EndWait). Walking g_wait head-to-tail woke newest waiters first (LIFO),
+// and checking !w->whs spuriously woke 0-handle waiters on unrelated signals.
+static thr_t *pick_sync(const void *obj, int *out_idx) {
+    thr_t *b = NULL; int bi = -1;
+    for (thr_t *w = g_wait; w; w = w->next) {
+        if (w->wkind != 4 || !w->whs || w->whn <= 0) continue;
+        int hit = -1;
+        for (int i = 0; i < w->whn; i++) {
+            unsigned k = w->whs[i] - 0x1000;
+            if (k > 0 && k < MAX_H && (g_h[k].type == O_EVENT_R || g_h[k].type == O_THREAD) && g_h[k].obj == obj) { hit = i; break; }
+        }
+        if (hit < 0) continue;
+        if (!b || w->wseq < b->wseq) { b = w; bi = hit; }
+    }
+    if (out_idx) *out_idx = bi;
+    return b;
 }
+static void wake_sync_waiters(const void *obj) {
+    thr_t *w; int idx;
+    while ((w = pick_sync(obj, &idx))) { w->widx = idx; wake(w, 0); }
+}
+// PEANUTS(upstream-candidate) end
 
-static int64_t now_mono_ns(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec * 1000000000ll + ts.tv_nsec; }
 void dm_guest_clock_advanced(void) {
     if (!dm_detclock_enabled()) return;
     pthread_mutex_lock(&G);
@@ -1144,14 +1158,15 @@ int dm_guest_wait_take(uint64_t *total_ns, uint64_t *max_ns, uint64_t *sleep_ns,
     thr_t *t = pthread_getspecific(g_keythr); if (!t) return 0;
     pthread_mutex_lock(&G);
     *total_ns = t->gw_ns; *max_ns = t->gw_max_ns; *sleep_ns = t->gsl_ns; *native_ns = t->gnat_ns; t->gsl_ns = t->gnat_ns = 0;
-    if (n && t->gw_max_ns < 20000000ull) what[0] = 0;   // (only a long wait is named: the presenting thread calls this every frame)
+    if (n && t->gw_ns < 20000000ull) what[0] = 0;   // PEANUTS(upstream-candidate): name the longest wait whenever the frame's total guest waits reach 20 ms (repeated ~5 ms waits can stall a frame for >1 s)
     else if (n) {
         thr_t *by = t->gw_max_by ? h_peek(t->gw_max_by, O_THREAD) : NULL; char nb[48]; int k = t->gw_max_kind >= 0 && t->gw_max_kind <= 4 ? t->gw_max_kind : 0;
         if (!t->gw_max_ns) what[0] = 0;
+        else if (!t->gw_max_woke) snprintf(what, n, "%s, ended by timeout", g_wkname[k]);
         else if (by) snprintf(what, n, "%s, ended by %#x '%s'", g_wkname[k], by->handle, thr_name(by, nb, sizeof nb));
-        else snprintf(what, n, "%s, ended by %s", g_wkname[k], t->gw_max_by ? "an exited thread" : "a host thread or its timeout");
+        else snprintf(what, n, "%s, ended by %s", g_wkname[k], t->gw_max_by ? "an exited thread" : "a host thread");
     }
-    t->gw_ns = t->gw_max_ns = 0; t->gw_max_by = 0; t->gw_max_kind = 0;
+    t->gw_ns = t->gw_max_ns = 0; t->gw_max_by = 0; t->gw_max_kind = 0; t->gw_max_woke = 0;
     pthread_mutex_unlock(&G);
     return 1;
 }
@@ -1876,19 +1891,21 @@ static int svc_thread_impl(int num, uint64_t *regs) {
     }
     case 0x18: {  // WaitSynchronization(→w1 index; x1 handle array, w2 count, x3 timeout)
         thr_t *t = cur(); const uint32_t *hs = (const uint32_t *)regs[1]; int n = (int)regs[2]; int64_t ns = poll_wait_begin((int64_t)regs[3]);
-        int64_t deadline = ns > 0 ? (dm_detclock_enabled() ? (int64_t)guest_ns() : now_mono_ns()) + ns : 0;
         pthread_mutex_lock(&G);
-        int64_t r; int idx = -1;
-        for (;;) {
-            if (t->cancel) { t->cancel = 0; r = R_CANCELLED; break; }
-            int bad = 0;
-            for (int i = 0; i < n && idx < 0; i++) if (sig_obj(hs[i], &bad)) idx = i;
-            if (bad) { r = R_BAD_HANDLE; break; }
-            if (idx >= 0) { r = 0; break; }
-            int64_t left = ns < 0 ? -1 : ns == 0 ? 0 : deadline - (dm_detclock_enabled() ? (int64_t)guest_ns() : now_mono_ns());
-            if (ns > 0 && left <= 0) { r = R_TIMEOUT; break; }
-            t->whs = hs; t->whn = n; int64_t br = block(t, 4, left); t->whs = NULL; t->whn = 0;
-            if (br == R_TIMEOUT) { r = R_TIMEOUT; break; }
+        int64_t r = 0; int idx = -1, bad = 0;
+        for (int i = 0; i < n; i++) { int s = sig_obj(hs[i], &bad); if (s && idx < 0) idx = i; }
+        if (bad) { idx = -1; r = R_BAD_HANDLE; }
+        else if (idx >= 0) r = 0;
+        else if (ns == 0) r = R_TIMEOUT;
+        else if (t->cancel) { t->cancel = 0; r = R_CANCELLED; }
+        else {
+            // PEANUTS(upstream-candidate): return the handle index resolved at wake time (Mesosphere KSynchronizationObject::Wait)
+            // instead of re-checking sig_obj in a loop, which silently re-slept waiters when another thread reset or cleared the event first.
+            t->whs = hs; t->whn = n; t->widx = -1;
+            int64_t br = block(t, 4, ns);
+            t->whs = NULL; t->whn = 0;
+            if (br == 0 && t->widx >= 0) { idx = t->widx; r = 0; }
+            else r = br;   // R_CANCELLED or R_TIMEOUT
         }
         pthread_mutex_unlock(&G);
         poll_wait_end((int64_t)regs[3], r);
@@ -1897,7 +1914,11 @@ static int svc_thread_impl(int num, uint64_t *regs) {
     case 0x19: {  // CancelSynchronization(w0 thread)
         pthread_mutex_lock(&G);
         thr_t *t = h_get((uint32_t)regs[0], O_THREAD);
-        if (t) { t->cancel = 1; if (t->wkind == 4) wake(t, -1); }
+        if (t) {
+            // PEANUTS(upstream-candidate): match Mesosphere KThread::WaitCancel: cancel an active wait directly without leaving cancel pending; otherwise mark cancel pending for the next wait.
+            if (t->wkind == 4) { t->cancel = 0; wake(t, R_CANCELLED); }
+            else t->cancel = 1;
+        }
         pthread_mutex_unlock(&G);
         regs[0] = t ? 0 : R_BAD_HANDLE; return 1;
     }

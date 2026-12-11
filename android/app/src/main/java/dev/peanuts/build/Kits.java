@@ -47,9 +47,9 @@ public final class Kits {
     private Kits() {}
 
     /** The kits' release: fixed links on github.com, no API call (the releases API allows 60 calls an hour per address without a token) */
-    static final String BASE = "https://github.com/igawa6/peanuts-native/releases/download/" + tag(BuildConfig.VERSION_NAME) + "/";
+    static final String BASE = "https://github.com/" + BuildConfig.NX_KITS_REPO + "/releases/download/" + tag(BuildConfig.VERSION_NAME) + "/";
     /** Its page, for a player who brings a kit file from another device */
-    public static final String PAGE = "https://github.com/igawa6/peanuts-native/releases/tag/" + tag(BuildConfig.VERSION_NAME);
+    public static final String PAGE = "https://github.com/" + BuildConfig.NX_KITS_REPO + "/releases/tag/" + tag(BuildConfig.VERSION_NAME);
 
     /**
      * The kits release of an app version's line (kits.py tag says the same): "kits" for 0.1.x, which stays as it is, and "kits-&lt;major&gt;.&lt;minor&gt;" from 0.2.0 on,

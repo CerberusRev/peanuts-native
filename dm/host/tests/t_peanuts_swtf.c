@@ -52,7 +52,8 @@ int main(void) {
     x = a; ((uint8_t *)&x.k)[sizeof x.k - 1] = 1; CHECK(!pn_swtf_ok(&x));                // bytes past klen
     x = a; x.L.stride[0] = 28; CHECK(!pn_swtf_ok(&x));                                   // a stride its outputs do not make
     x = a; x.L.comp[0][1] = 5; x.L.stride[0] = 36; CHECK(!pn_swtf_ok(&x));               // five components
-    x = a; x.L.loc[0][1] = 32; CHECK(!pn_swtf_ok(&x));                                   // past the generic outputs
+    x = a; x.L.loc[0][1] = VKA_TF_LOC_POSITION; CHECK(pn_swtf_ok(&x));                   // BuiltIn Position
+    x = a; x.L.loc[0][1] = VKA_TF_LOC_POSITION + 1; CHECK(!pn_swtf_ok(&x));              // past BuiltIn Position
     x = a; x.L.n[1] = 1; CHECK(!pn_swtf_ok(&x));                                         // outputs in a buffer with no stride
     x = a; x.L.n[0] = VKA_TF_OUTS + 1; CHECK(!pn_swtf_ok(&x));
     x = a; memset(&x.L, 0, sizeof x.L); CHECK(!pn_swtf_ok(&x));                          // nothing captured

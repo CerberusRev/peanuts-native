@@ -848,6 +848,178 @@ static void option_apply_patches(module_t *m) {
     plat_icache_invalidate(m->base, m->text_end);
     LOG("%s: selected option code patches: %d words", m->name, n);
 }
+
+// Prototype's LightEvent wrapper passes a zero TimeSpan in its timed branch.
+// Give that branch about 1 ms to sleep. The SDK still wakes on the event and
+// the wrapper's untimed branch remains a normal WaitLightEvent.
+static void prototype_light_event_wait_apply(module_t *m) {
+    static const struct { const char *build; uint32_t offset; } k_prototype_wait[] = {
+        {"eb351bc21d51d1079d59564f4293a60f", 0x203f18},   // LUNARiA 1.0.0
+        {"fe6c7706f0b7861ec4d35b3fec1bf351", 0x1d9248},   // LOOPERS 1.0.1
+        {"ab53346df8d55798ab3304d1712f9966", 0x1a96cc},   // CLANNAD Side Stories 1.0.0
+        {"cf38595316baa425e792ce5cd122dfc6", 0x11417c},   // CLANNAD 1.0.7
+        {"c6bee3d172c62c21c9d3788d96542c8b", 0x13901c},   // Summer Pockets REFLECTION BLUE 1.0.1
+        {"df3fab24e1d0c6e8f5ebb006009a2b1c", 0x1a3d3c},   // Little Busters! Converted Edition 1.0.0
+        {"346f0e1dbf495f1dcef0845802f60c3a", 0x2152fc},   // Stella of The End 1.0.0
+    };
+    if (m->nro || strcmp(m->name, "main")) return;
+    for (size_t i = 0; i < sizeof k_prototype_wait / sizeof k_prototype_wait[0]; i++) {
+        if (strcmp(m->build_id, k_prototype_wait[i].build)) continue;
+        uint32_t offset = k_prototype_wait[i].offset;
+        uint32_t expected = 0xaa1f03e1;   // mov x1, xzr
+        uint32_t replacement = 0xd2a00201;   // movz x1, #16, lsl #16 (1,048,576 ns)
+        if (offset + sizeof expected > m->text_end ||
+            memcmp(m->base + offset, &expected, sizeof expected)) {
+            LOG("[RED] Prototype LightEvent wait: instruction at main+%#x did not match; skipped", offset);
+            return;
+        }
+        memcpy(m->base + offset, &replacement, sizeof replacement);
+        plat_icache_invalidate(m->base + offset, sizeof replacement);
+        LOG("Prototype LightEvent wait: timed branch at main+%#x sleeps up to 1.05 ms", offset);
+        return;
+    }
+}
+
+// Honey Parade Games / Tamsoft LoadThread loops unconditionally over LoadStep1() and LoadStep2()
+// with no sleep or wait when both queues are idle (lowest Switch priority 59). On Android all guest
+// threads run at the same OS priority, so the idle loop pins a fast core at 100% and heats the SoC.
+// Replace LoadStep1's dead debug-assert prologue and dead variadic debug-printf tail with an idle
+// check matching LoadStep1 + LoadStep2: when both queues are idle, tail-call nn::os::SleepThread(~1.05 ms).
+static uint32_t arm64_b_cond(uint32_t pc, uint32_t target, uint32_t cond) {
+    int32_t off = (int32_t)(target - pc);
+    return 0x54000000u | ((((uint32_t)(off >> 2)) & 0x7ffffu) << 5) | (cond & 0xfu);
+}
+static uint32_t arm64_b_uncond(uint32_t pc, uint32_t target) {
+    int32_t off = (int32_t)(target - pc);
+    return 0x14000000u | (((uint32_t)(off >> 2)) & 0x3ffffffu);
+}
+static void tamsoft_load_thread_wait_apply(module_t *m) {
+    typedef struct {
+        const char *build;
+        uint32_t check_off, epi_off, tail_off, sleep_plt;
+        uint32_t orig_check[9], orig_tail[6], orig_plt[4];
+    } tamsoft_load_wait_t;
+    static const tamsoft_load_wait_t k_tamsoft_load_wait[] = {
+        {"ee0b430814181d1cdea05ed14f583d40", 0x1ae98, 0x1af2c, 0x1af48, 0x27edd8,   // SENRAN KAGURA Reflexions 1.0.1
+            {0xf9400268u, 0xf100011fu, 0xf00014e1u, 0x910a5021u, 0x1a9f07e0u, 0x9403db58u, 0xb9401a68u, 0x7100051fu, 0x540003abu},
+            {0xb9401a61u, 0xa9417bfdu, 0xf00014e0u, 0x910aac00u, 0xf84207f3u, 0x1403db21u},
+            {0xb0000750u, 0xf9474611u, 0x913a2210u, 0xd61f0220u}},
+        {"7f8af4380449f13d8588c059e3906b3b", 0x22f14, 0x22fb0, 0x22fcc, 0x349b58,   // SENRAN KAGURA Peach Ball 1.0.2
+            {0xf9400268u, 0xf100011fu, 0x1a9f07e0u, 0xf0001c61u, 0x9120c821u, 0x9406de3au, 0xb9401a68u, 0x7100051fu, 0x540003ebu},
+            {0xb9401a61u, 0xa9417bfdu, 0xf0001c60u, 0x91212400u, 0xf84207f3u, 0x1406de00u},
+            {0xd0000a70u, 0xf9429211u, 0x91148210u, 0xd61f0220u}},
+    };
+    static const uint32_t orig_epi[3] = {0xa9417bfdu, 0xf84207f3u, 0xd65f03c0u};   // ldp x29,x30,[sp,#0x10]; ldr x19,[sp],#0x20; ret
+    if (m->nro || strcmp(m->name, "main")) return;
+    for (size_t i = 0; i < sizeof k_tamsoft_load_wait / sizeof k_tamsoft_load_wait[0]; i++) {
+        const __typeof__(k_tamsoft_load_wait[0]) *r = &k_tamsoft_load_wait[i];
+        if (strcmp(m->build_id, r->build)) continue;
+        if (r->check_off + sizeof r->orig_check > m->text_end ||
+            r->epi_off + sizeof orig_epi > m->text_end ||
+            r->tail_off + sizeof r->orig_tail > m->text_end ||
+            r->sleep_plt + sizeof r->orig_plt > m->text_end ||
+            memcmp(m->base + r->check_off, r->orig_check, sizeof r->orig_check) ||
+            memcmp(m->base + r->epi_off, orig_epi, sizeof orig_epi) ||
+            memcmp(m->base + r->tail_off, r->orig_tail, sizeof r->orig_tail) ||
+            memcmp(m->base + r->sleep_plt, r->orig_plt, sizeof r->orig_plt)) {
+            LOG("[RED] Tamsoft LoadThread idle wait: instructions at main+%#x did not match; skipped", r->check_off);
+            return;
+        }
+        uint32_t new_check[9] = {
+            0xb9401a68u,                                        // ldr  w8, [x19, #0x18] (pending load count)
+            0x7100051fu,                                        // cmp  w8, #1
+            arm64_b_cond(r->check_off + 8, r->check_off + 36, 0xau),   // b.ge work
+            0xb9401e68u,                                        // ldr  w8, [x19, #0x1c] (pending unload count)
+            0x3941f269u,                                        // ldrb w9, [x19, #0x7c] (unload enabled)
+            0x7100011fu,                                        // cmp  w8, #0
+            0x7a401924u,                                        // ccmp w9, #0, #4, ne
+            arm64_b_cond(r->check_off + 28, r->tail_off + 4, 0x0u),    // b.eq idle_sleep
+            arm64_b_uncond(r->check_off + 32, r->epi_off),             // b    epilogue (run LoadStep2)
+        };
+        uint32_t new_tail[6] = {
+            arm64_b_uncond(r->tail_off, r->epi_off),            // b    epilogue (after SignalEvent)
+            0xd2a00200u,                                        // movz x0, #16, lsl #16 (1,048,576 ns)
+            0xa9417bfdu,                                        // ldp  x29, x30, [sp, #0x10]
+            0xf84207f3u,                                        // ldr  x19, [sp], #0x20
+            arm64_b_uncond(r->tail_off + 16, r->sleep_plt),     // b    nn::os::SleepThread@PLT
+            0xd503201fu,                                        // nop
+        };
+        memcpy(m->base + r->check_off, new_check, sizeof new_check);
+        memcpy(m->base + r->tail_off, new_tail, sizeof new_tail);
+        plat_icache_invalidate(m->base + r->check_off, sizeof new_check);
+        plat_icache_invalidate(m->base + r->tail_off, sizeof new_tail);
+        LOG("Tamsoft LoadThread idle wait: main+%#x sleeps 1.05 ms when load and unload queues are idle", r->check_off);
+        return;
+    }
+}
+
+// Peach Ball's CRendSpanMgr::Wait (SpanType_30FPS) busy-waits in a zero-sleep GetSystemTick /
+// ConvertToTimeSpan loop for 16.5 ms (0.99 * 16.667 ms) on every 60 Hz MainLoop tick during 30 fps
+// scenes, burning ~990 ms/s on a prime core. Replace the loop body with the same 16.5 ms wait
+// sleeping through nn::os::SleepThread(rem - ~500 us) while more than 750 us remain.
+static uint32_t arm64_bl(uint32_t pc, uint32_t target) {
+    int32_t off = (int32_t)(target - pc);
+    return 0x94000000u | (((uint32_t)(off >> 2)) & 0x3ffffffu);
+}
+static void tamsoft_span_wait_apply(module_t *m) {
+    typedef struct {
+        const char *build;
+        uint32_t body_off, epi_off, tick_plt, span_plt, sleep_plt;
+        uint32_t orig_body[25], orig_sleep_plt[4];
+    } tamsoft_span_wait_t;
+    static const tamsoft_span_wait_t k_tamsoft_span_wait[] = {
+        {"7f8af4380449f13d8588c059e3906b3b", 0x3fb08, 0x3fb6c, 0x348ff8, 0x349008, 0x349b58,   // SENRAN KAGURA Peach Ball 1.0.2
+            {0xb0001cc8u, 0xfd406d09u, 0xb0001cc8u, 0xfd40710au, 0x90001b88u, 0xbd49510bu, 0x90001b88u, 0x900022d4u, 0xf946b294u,
+             0x1e2703e8u, 0xbd49550cu, 0x940c2531u, 0xf9400288u, 0xaa0003f3u, 0xcb080260u, 0x940c2531u, 0x9e620000u, 0x1e691800u,
+             0x1e6a0800u, 0x1e624000u, 0x1e2b1800u, 0x1e202908u, 0x1e2c2100u, 0xf9000293u, 0x54fffe64u},
+            {0xd0000a70u, 0xf9429211u, 0x91148210u, 0xd61f0220u}},
+    };
+    if (m->nro || strcmp(m->name, "main")) return;
+    for (size_t i = 0; i < sizeof k_tamsoft_span_wait / sizeof k_tamsoft_span_wait[0]; i++) {
+        const tamsoft_span_wait_t *r = &k_tamsoft_span_wait[i];
+        if (strcmp(m->build_id, r->build)) continue;
+        if (r->body_off + sizeof r->orig_body > m->text_end ||
+            r->sleep_plt + sizeof r->orig_sleep_plt > m->text_end ||
+            memcmp(m->base + r->body_off, r->orig_body, sizeof r->orig_body) ||
+            memcmp(m->base + r->sleep_plt, r->orig_sleep_plt, sizeof r->orig_sleep_plt)) {
+            LOG("[RED] Tamsoft CRendSpanMgr wait: instructions at main+%#x did not match; skipped", r->body_off);
+            return;
+        }
+        uint32_t loop_pc = r->body_off + 5 * 4;
+        uint32_t new_body[25] = {
+            r->orig_body[7],                                    // adrp x20, &g_last_tick_got
+            r->orig_body[8],                                    // ldr  x20, [x20, #got_off]
+            0xd298d808u,                                        // movz x8, #0xc6c0
+            0xf2a01f68u,                                        // movk x8, #0xfb, lsl #16 (16,500,000 ns)
+            0x9e670108u,                                        // fmov d8, x8
+            arm64_bl(loop_pc + 0, r->tick_plt),                 // bl   nn::os::GetSystemTick@PLT
+            0xf9400288u,                                        // ldr  x8, [x20]
+            0xaa0003f3u,                                        // mov  x19, x0
+            0xcb080260u,                                        // sub  x0, x19, x8
+            arm64_bl(loop_pc + 16, r->span_plt),                // bl   nn::os::ConvertToTimeSpan@PLT
+            0xf9000293u,                                        // str  x19, [x20]
+            0xf100001fu,                                        // cmp  x0, #0
+            0x9a80b3e0u,                                        // csel x0, xzr, x0, lt
+            0x9e660108u,                                        // fmov x8, d8
+            0xeb000108u,                                        // subs x8, x8, x0
+            arm64_b_cond(loop_pc + 40, r->epi_off, 0xdu),       // b.le epilogue
+            0x9e670108u,                                        // fmov d8, x8
+            0xd28e3609u,                                        // movz x9, #0x71b0
+            0xf2a00169u,                                        // movk x9, #0xb, lsl #16 (750,000 ns)
+            0xeb09011fu,                                        // cmp  x8, x9
+            arm64_b_cond(loop_pc + 60, loop_pc, 0xdu),          // b.le loop
+            0xd141e900u,                                        // sub  x0, x8, #0x7a, lsl #12 (499,712 ns margin)
+            arm64_bl(loop_pc + 68, r->sleep_plt),               // bl   nn::os::SleepThread@PLT
+            arm64_b_uncond(loop_pc + 72, loop_pc),              // b    loop
+            0xd503201fu,                                        // nop
+        };
+        memcpy(m->base + r->body_off, new_body, sizeof new_body);
+        plat_icache_invalidate(m->base + r->body_off, sizeof new_body);
+        LOG("Tamsoft CRendSpanMgr wait: main+%#x sleeps through 30 fps frame-pacing waits", r->body_off);
+        return;
+    }
+}
+
 static uint64_t fpslocker_reserve(module_t *m,uint64_t size) {
     if (strcmp(m->name,"main")) return size;
     // arena_reserve sizes the same allocation before map_image consumes it.
@@ -915,6 +1087,9 @@ static void map_image(module_t *m, const char *dir) {
         m->base = a + pre;
         memcpy(m->base, raw, fl); memcpy(a, raw + fl, sz - bl - fl); if (bl) memcpy(m->base + m->back_off, raw + sz - bl, bl);
         free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); fpslocker_apply_plan(m);
+        prototype_light_event_wait_apply(m);
+        tamsoft_load_thread_wait_apply(m);
+        tamsoft_span_wait_apply(m);
         if (bl && mprotect(m->base + m->back_off, bl, PROT_READ | PROT_EXEC)) die("%s mprotect back patch", m->name);
         uint64_t rx = (m->text_end + 0x3FFF) & ~0x3FFFull;
         if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
@@ -927,6 +1102,9 @@ static void map_image(module_t *m, const char *dir) {
     m->base = module_mmap(m->name, m->size, m->nro);   // PEANUTS: module arena (see above)
     if (m->base == MAP_FAILED) die("%s mmap", m->name);
     memcpy(m->base, raw, sz); free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); fpslocker_apply_plan(m);
+    prototype_light_event_wait_apply(m);
+    tamsoft_load_thread_wait_apply(m);
+    tamsoft_span_wait_apply(m);
     uint64_t rx = (m->text_end + 0x3FFF) & ~0x3FFFull;
     if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
     uint64_t po = m->patch_off & ~0x3FFFull;
@@ -1084,10 +1262,11 @@ void load_modules(const char *dir, const char **names, int n) {
 
 // PEANUTS: hle_svc.c's; units linked without it (host unit tests) take this one, which has no views to check
 __attribute__((weak)) void svc_hook_views_check(void) {}
-// Plays the role of rtld's InitModules (rtld+0x830): call each module's DT_INIT in forward order of the load list.
+// Horizon's rtld discovers the modules in address order and calls DT_INIT from the tail of that list.
+// SDK constructors must run before main can use their globals, such as std::cout.
 // The timing is decided by nn::init::Start: after nninitStartup and _init_libc2, before nnMain (the 4th argument callback of Start).
 void run_module_inits(void) {
-    for (int i = 0; i < g_nmod; i++) {
+    for (int i = g_nmod - 1; i >= 0; i--) {
         module_t *m = &g_mod[i];
         // PEANUTS begin: DM_MOD_INIT_ARRAY=1 (a test switch, off by default): a module without DT_INIT that has an init_array (a mod's own module built with
         // devkitA64, such as Luminescent Platinum's subsdk1: 5 entries, static constructors) gets its entries called here in order. rtld calls DT_INIT only,

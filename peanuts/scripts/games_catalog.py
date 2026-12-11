@@ -13,6 +13,7 @@ this app version ships, from the sources the repository keeps:
     python3 peanuts/scripts/games_catalog.py --refresh  # first: add a row to games.tsv for a game that ships without one, and set the
                                                         # companion column from eden-duo-companions' releases (network; GITHUB_TOKEN if set)
     python3 peanuts/scripts/games_catalog.py --check    # exit 1 if a written file differs from what this script writes
+    python3 peanuts/scripts/games_catalog.py --android-resource OUTPUT TITLE_IDS  # write the APK resource for Gradle's comma-separated nxGames
 
 The tables are written between the markers TABLE_BEGIN and TABLE_END; the rest of each README is left as it is. On main,
 .github/workflows/catalog.yml runs this with --refresh (and issue_forms.py) when an input changes and once a day, and commits what changed, so
@@ -20,6 +21,7 @@ adding or removing a game needs no step by hand. Warnings (printed, never fatal)
 games.tsv row of a game that does not ship, companion releases that could not be read.
 """
 from pathlib import Path
+import argparse
 import http.client
 import json
 import os
@@ -92,8 +94,8 @@ def display(shown, cell, count):
     return None
 
 
-def build(root=ROOT, warn=print):
-    shipped = titles(root)
+def build(root=ROOT, warn=print, *, title_ids=None):
+    shipped = titles(root) if title_ids is None else title_ids
     rows = game_rows(root)
     version = (root / 'peanuts/VERSION').read_text(encoding='utf-8').strip()
     games = []
@@ -103,10 +105,10 @@ def build(root=ROOT, warn=print):
             continue
         p = profile(root, t)
         if p is None:
-            warn(f'catalog: {t} ships (release-titles.txt) but has no profile (dm/games/{t}/game.tsv); left out')
+            warn(f'catalog: {t} ships but has no profile (dm/games/{t}/game.tsv); left out')
             continue
         row = rows.get(t)
-        if row is None:
+        if row is None and title_ids is None:
             warn(f'catalog: {t} ({p["name"]}) ships but has no row in {GAMES} (--refresh adds it)')
         plays = [b for b in p['builds'] if not p['android'] or b[0] in p['android']]
         plays.sort(key=lambda b: number(b[0]), reverse=True)
@@ -114,7 +116,7 @@ def build(root=ROOT, warn=print):
         note = root / 'dm/games' / t / 'README.md'
         games.append({
             'title_id': t,
-            'name': row['name'] if row and row['name'] else p['name'],
+            'name': row['name'] if row and row['name'] else p['name'] or t,
             'profile_name': p['name'],
             'builds': [{'version': v, 'number': number(v), 'display': display(d, cell, len(plays))} for v, d in plays],
             'readme_update': cell or ', '.join(d if d != '?' else v for v, d in reversed(plays)),
@@ -126,12 +128,14 @@ def build(root=ROOT, warn=print):
             'profile': f'dm/games/{t}/game.tsv',
             'note': f'dm/games/{t}/README.md' if note.is_file() else None,
         })
-    for t in rows:
-        if t not in shipped:
-            warn(f'catalog: {GAMES} lists {t} ({rows[t]["name"]}), which release-titles.txt does not ship; left out')
+    if title_ids is None:
+        for t in rows:
+            if t not in shipped:
+                warn(f'catalog: {GAMES} lists {t} ({rows[t]["name"]}), which release-titles.txt does not ship; left out')
     table = [g['title_id'] for g in games]
     games.sort(key=lambda g: g['name'].casefold())
-    return {'about': f'Written by peanuts/scripts/games_catalog.py from peanuts/release-titles.txt, dm/games/<title ID>/game.tsv and {GAMES}. '
+    selection = 'peanuts/release-titles.txt' if title_ids is None else 'the APK title list'
+    return {'about': f'Written by peanuts/scripts/games_catalog.py from {selection}, dm/games/<title ID>/game.tsv and {GAMES}. '
                      'Do not edit by hand.',
             'app_version': version, 'readme_order': table, 'games': games}
 
@@ -252,11 +256,23 @@ def outputs(root=ROOT, warn=print):
 
 
 def main(argv, root=ROOT):
-    if '--refresh' in argv:
+    parser = argparse.ArgumentParser(description='Generate the Peanuts Native game catalog.')
+    parser.add_argument('--refresh', action='store_true')
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--android-resource', nargs=2, metavar=('OUTPUT', 'TITLE_IDS'))
+    args = parser.parse_args(argv)
+    if args.android_resource:
+        output, titles_csv = args.android_resource
+        catalog = build(root, title_ids=titles_csv.split(','))
+        path = Path(output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(render(catalog), encoding='utf-8', newline='\n')
+        return 0
+    if args.refresh:
         refresh(root)
     want = outputs(root)
     stale = [n for n, t in want.items() if not (root / n).is_file() or (root / n).read_text(encoding='utf-8') != t]
-    if '--check' in argv:
+    if args.check:
         for n in stale:
             print(f'{n} is out of date (run python3 peanuts/scripts/games_catalog.py)')
         if not stale:

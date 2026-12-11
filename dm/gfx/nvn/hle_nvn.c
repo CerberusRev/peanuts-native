@@ -1679,8 +1679,14 @@ NVN(nvnCommandBufferSetRenderTargets, void, NVNcommandBuffer *c, int n, const NV
     const NVNtexture *dt, const NVNtextureView *dv) {
     if (n < 0 || n > 8) { LOG("[RED] SetRenderTargets count %d", n); n = n < 0 ? 0 : 8; }
     p_set_rt *r = REC_SNAP(c, OP_SET_RT, p_set_rt, n + 1); r->n = n;
-    for (int i = 0; i < n; i++) { r->color[i] = ct ? tex_snap(r, SNAP_OFF(p_set_rt), i, ct[i], (uint64_t)__builtin_return_address(0)) : NULL; copy_view(&r->cview[i], &r->has_cview[i], cv ? cv[i] : NULL); }
-    r->depth = tex_snap(r, SNAP_OFF(p_set_rt), n, dt, (uint64_t)__builtin_return_address(0)); copy_view(&r->dview, &r->has_dview, dv);
+    for (int i = 0; i < n; i++) {
+        const NVNtexture *texture = ct ? ct[i] : NULL;
+        r->color[i] = tex_snap(r, SNAP_OFF(p_set_rt), i, texture, (uint64_t)__builtin_return_address(0));
+        // Unbound slots can leave the corresponding view entry unset.
+        copy_view(&r->cview[i], &r->has_cview[i], texture && cv ? cv[i] : NULL);
+    }
+    r->depth = tex_snap(r, SNAP_OFF(p_set_rt), n, dt, (uint64_t)__builtin_return_address(0));
+    copy_view(&r->dview, &r->has_dview, dt ? dv : NULL);
 }
 NVN(nvnCommandBufferClearColor, void, NVNcommandBuffer *c, int index, const float *rgba, int mask) {
     p_clear_color *r = REC(c, OP_CLEAR_COLOR, p_clear_color); r->index = index; r->mask = mask; memcpy(r->rgba, rgba, 16);
@@ -2246,7 +2252,22 @@ static int dcmp(const void *a, const void *b) { double x = *(const double *)a, y
 // wakeups per second (interrupt / out of platform idle), GPU time per second (task_gpu_utilisation), thermal state, and the guest threads that yielded most (hle_thread.c);
 // then render-target traffic per frame (attachment load / store bytes, passes that load and store everything, stores saved by DM_NVN_UNWRITTEN_DC) and guest-thread CPU by Switch priority
 static void power_line(uint64_t frame) {
-    (void)frame;   // task_power_info has no Android counterpart yet (peanuts-docs/development/android/PORTING.md)
+    // PEANUTS: task_power_info has no Android counterpart yet (peanuts-docs/development/android/PORTING.md),
+    // but guest-thread CPU and yield / spin-backoff telemetry work on Linux too.
+    static uint64_t pt;
+    uint64_t t = now_ns();
+    if (pt && t > pt) {
+        double s = (t - pt) / 1e9;
+        char yt[192], tc[400];
+        dm_yield_top(yt, sizeof yt);
+        dm_thread_cpu(tc, sizeof tc, s);
+        LOG("[nvn] threads up to frame %llu: CPU %s; top yielders: %s", frame, tc, yt);
+    } else {
+        char yt[192], tc[400];
+        dm_yield_top(yt, sizeof yt);
+        dm_thread_cpu(tc, sizeof tc, 1);
+    }
+    pt = t;
 }
 int nxhost_fps_limit_get(void) __attribute__((weak));   // the host's frame limit (hle_fpslock.c), 0 without one
 // PEANUTS: the Android layer's panel-locked pacing (vka_present.c, vka_panel.h; these defaults elsewhere): a pacing period in whole refreshes of the panel as
@@ -3661,6 +3682,34 @@ static void write_texels(const tex_t *t, const view_t *v, const NVNcopyRegion *r
     if (!bpb) { ONCE_LOG("[RED] WriteTexels: unknown format %#x", t->d.format); return; }
     unsigned level = v && v->set_levels ? (unsigned)v->base_level : 0, layer0 = v && v->set_layers ? (unsigned)v->min_layer : 0;
     int is3d = t->d.target == NVN_TEXTURE_TARGET_3D, nz = r->depth ? r->depth : 1;
+    // PEANUTS(upstream-candidate) begin: Android adaptation of nxnative 9d607760. The block-linear paths refuse LINEAR | VIDEO_DECODE,
+    // so Tsukihime's decoded movie frames never reached their texture storage. Vulkan follows CPU writes to that storage.
+#ifdef __ANDROID__
+    if (t->d.flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET)) {
+        if (t->d.target != NVN_TEXTURE_TARGET_2D || level || layer0 || r->zoffset || nz != 1 || bw != 1 || bh != 1 ||
+            r->xoffset < 0 || r->yoffset < 0 || r->width < 0 || r->height < 0 ||
+            (uint64_t)r->xoffset + r->width > t->d.width || (uint64_t)r->yoffset + r->height > t->d.height) {
+            ONCE_LOG("[RED] WriteTexels: invalid region for linear texture format %#x target %d", t->d.format, t->d.target);
+            return;
+        }
+        if (!r->width || !r->height) return;
+        size_t stride = t->d.stride ? t->d.stride : t->L.layer_size / t->d.height;
+        size_t bytes = (size_t)r->width * bpb, x = (size_t)r->xoffset * bpb;
+        size_t src_stride = row ? row : bytes;
+        if (x + bytes > stride || src_stride < bytes) {
+            ONCE_LOG("[RED] WriteTexels: invalid linear texture stride (source %zu, storage %zu, write %zu at %zu)", src_stride, stride, bytes, x);
+            return;
+        }
+        uint8_t *dst = t->mem + (size_t)r->yoffset * stride + x;
+        dm_guest_write_prepare(dst, (size_t)(r->height - 1) * stride + bytes);
+        for (int y = 0; y < r->height; y++) memcpy(dst + (size_t)y * stride, src + (size_t)y * src_stride, bytes);
+        mtl_tex_cpu_written(t);
+        if (t->d.flags & NVN_TEXTURE_FLAGS_VIDEO_DECODE)
+            ONCE_LOG("WriteTexels: wrote a linear video texture (%ux%u, stride %zu)", t->d.width, t->d.height, stride);
+        return;
+    }
+#endif
+    // PEANUTS end
     if (!is3d) {
         size_t wb0 = (size_t)((r->width + bw - 1) / bw) * bpb, row0 = row ? row : wb0, img0 = img ? img : row0 * (size_t)((r->height + bh - 1) / bh);
         // PEANUTS(upstream-candidate): write_region_bl prepares only the touched block-linear byte span per layer

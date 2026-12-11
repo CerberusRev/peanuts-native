@@ -2,6 +2,7 @@ package dev.peanuts.amiibo;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import dev.nxnative.android.BuildConfig;
 
 import java.util.List;
 import java.util.Locale;
@@ -44,12 +45,14 @@ public final class AmiiboSwitch {
     public static boolean pictures(Context c) { return prefs(c).getBoolean(PICTURES, false); }
     public static void pictures(Context c, boolean on) { prefs(c).edit().putBoolean(PICTURES, on).apply(); }
     static final String PICTURES = "pictures";
+    public static boolean picturesAvailable() { return BuildConfig.NX_AMIIBO_ART; }
 
     /**
      * Whether AmiiboPictures may download at all: the pictures are turned on, and amiibo is on somewhere (Settings' row, or a game's own switch). With
      * amiibo off everywhere the app downloads nothing for amiibo, whatever the pictures row says
      */
     public static boolean picturesOn(Context c) {
+        if (!picturesAvailable()) return false;
         SharedPreferences p = prefs(c);
         if (!p.getBoolean(PICTURES, false)) return false;
         if (p.getBoolean(ALL, false)) return true;

@@ -1,0 +1,35 @@
+# Provisional Peanuts Native profile. Memory values come from the executable survey.
+# THE GRISAIA TRILOGY, 1.0.2 (v131072), Nintendo SDK 8.3.2.
+
+# ---- Identity ----
+title_id	01003B300E4AA000
+program_id	01003B300E4AA000
+
+# ---- App ----
+name	THE GRISAIA TRILOGY
+ipa	THEGRISAIATRILOGY.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v131072	1.0.2	main=0ba8bfa308eea3c3fc7ae69c5f3ebf51	subsdk0=721b196b95fde7248f270bdbcad7ac53	sdk=0444aea83c4abc8f12a7ac7ba5c0dd3a
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	SHADER.PAK
+zip_store	.pak:.webm:.metallib
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB − 522 MB of bss (counted as used memory): a 2816 MB heap region
+mem_reserve	0xe0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/SHADER.PAK=shader
+shader_note	THE GRISAIA TRILOGY shaders

@@ -65,11 +65,30 @@ static void sdk_close(void *obj, void *state) {
     assert(((uint8_t *)obj)[SDK_WORK - 1] == 0x5a);   // storage is alive through SDK teardown
     closes++;
 }
+static int update_calls;
+static uint64_t update_last_r;
+static Result sdk_update(void *sys, void *o, size_t on, void *p, size_t pn, const void *in, size_t inn) {
+    (void)sys; (void)o; (void)on; (void)p; (void)pn; (void)in; (void)inn;
+    update_calls++;
+    update_last_r = atomic_load(&g_ar[0].renders);
+    return RES_OK;
+}
+static span_t sdk_gen20(void *sys, void *buf, size_t sz) { (void)sys; (void)sz; return (span_t){ buf, 0 }; }
+static void sdk_noop_ptr(void *p) { (void)p; }
+static void sdk_tmax(void *p, uint32_t v) { (void)p; (void)v; }
+static void sdk_setup(void *p, const void *b, size_t n) { (void)p; (void)b; (void)n; }
 void *guest_sym(const char *name) {
     if (!strcmp(name, hle_force_h_ar_WorkSize.name)) return sdk_size;
     if (!strcmp(name, hle_force_h_ar_Open.name)) return sdk_open_ev;
     if (!strcmp(name, hle_force_h_ar_Open0.name)) return sdk_open;
     if (!strcmp(name, hle_force_h_ar_Close.name)) return sdk_close;
+    if (!strcmp(name, hle_force_h_ars_Update.name)) return sdk_update;
+    if (!strcmp(name, "_ZN2nn5audio6server17AudioRenderSystem15GenerateCommandENS_4SpanISt4byteEE")) return sdk_gen20;
+    if (!strcmp(name, "_ZN2nn2os12SdkMutexType4LockEv")) return sdk_noop_ptr;
+    if (!strcmp(name, "_ZN2nn2os12SdkMutexType6UnlockEv")) return sdk_noop_ptr;
+    if (!strcmp(name, "_ZN2nn5audio3dsp20CommandListProcessor17SetProcessTimeMaxEj")) return sdk_tmax;
+    if (!strcmp(name, "_ZN2nn5audio3dsp20CommandListProcessor5SetupEPKvm")) return sdk_setup;
+    if (!strcmp(name, "_ZN2nn5audio3dsp20CommandListProcessor7ProcessEv")) return sdk_noop_ptr;
     if (!strcmp(name, "_ZN2nn2os18DestroySystemEventEPNS0_15SystemEventTypeE")) return sdk_destroy_event;
     if (!strcmp(name, "_ZN2nn2os30GetReadableHandleOfSystemEventEPKNS0_15SystemEventTypeE")) return sdk_readable;
     if (!strcmp(name, "_ZN2nn2os33AttachReadableHandleToSystemEventEPNS0_15SystemEventTypeEjbNS0_14EventClearModeE")) return sdk_attach;
@@ -130,6 +149,119 @@ static void render_lock_wait_is_host_work(void) {
     render_unlock();
     pthread_join(th, NULL);
     assert(atomic_load(&lock_waiter_done));
+}
+
+static uint64_t mono_ns(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+}
+static size_t build_update_in(uint8_t *buf, size_t cap, uint32_t rev, int neff, int new_idx, uint8_t new_type) {
+    uint32_t beh = 0x20, pools = 0x20, voices = 0x170, vres = 0x70, effects = (uint32_t)(neff * 0xc0);
+    size_t total = 0x40u + beh + pools + voices + vres + effects;
+    assert(total <= cap);
+    memset(buf, 0, total);
+    uint32_t hdr[16] = {rev, beh, pools, voices, vres, effects};
+    hdr[15] = (uint32_t)total;
+    memcpy(buf, hdr, sizeof hdr);
+    uint8_t *eff = buf + 0x40u + beh + pools + vres + voices;
+    for (int i = 0; i < neff; i++) eff[i * 0xc0] = 7;
+    if (new_idx >= 0 && new_idx < neff) {
+        eff[new_idx * 0xc0] = new_type;
+        eff[new_idx * 0xc0 + 1] = 1;
+    }
+    return total;
+}
+static void *delayed_render(void *arg) {
+    ar_t *ra = arg;
+    usleep(3000);
+    atomic_fetch_add(&ra->renders, 1);
+    cq_popped(ra);
+    return NULL;
+}
+static void test_update_gating(void) {
+    uint8_t in_plain[1024], in_new[1024], bad[1024];
+    size_t n_plain = build_update_in(in_plain, sizeof in_plain, 0x38564552u, 2, -1, 0);
+    size_t n_new = build_update_in(in_new, sizeof in_new, 0x38564552u, 2, 1, 7);
+
+    // Case 1: audren_has_new_effect header, bounds, Invalid-type, and active is_new parsing
+    assert(audren_has_new_effect(NULL, 0) == 1);
+    assert(audren_has_new_effect(in_plain, 0x3f) == 1);
+    memcpy(bad, in_plain, n_plain);
+    *(uint32_t *)bad = 0x12345678u;
+    assert(audren_has_new_effect(bad, n_plain) == 1);
+    memcpy(bad, in_plain, n_plain);
+    ((uint32_t *)bad)[1] = 0x2000u;   // overflowing eff_off
+    assert(audren_has_new_effect(bad, n_plain) == 1);
+    memcpy(bad, in_plain, n_plain);
+    ((uint32_t *)bad)[5] = 0xc1u;     // effects_size not a multiple of 0xc0
+    assert(audren_has_new_effect(bad, n_plain) == 1);
+
+    size_t n_zero = build_update_in(bad, sizeof bad, 0x38564552u, 0, -1, 0);
+    assert(audren_has_new_effect(bad, n_zero) == 0);
+    assert(audren_has_new_effect(in_plain, n_plain) == 0);
+    size_t n_invalid_new = build_update_in(bad, sizeof bad, 0x38564552u, 2, 0, 0);
+    assert(audren_has_new_effect(bad, n_invalid_new) == 0);
+    assert(audren_has_new_effect(in_new, n_new) == 1);
+
+    uint8_t uparam[P_SIZE] = {0};
+    *(uint32_t *)(uparam + 0x34) = 0x38564552u;
+    *(int32_t *)(uparam + P_DEVICE) = 1;
+    *(int32_t *)(uparam + P_MODE) = 1;
+    void *uwork = NULL, *uhandle[2] = {0};
+    assert(!posix_memalign(&uwork, WORK_PAGE, SDK_WORK));
+    memset(uwork, 0x5a, SDK_WORK);
+    assert(!h_ar_Open0(uhandle, uparam, uwork, SDK_WORK));
+    ar_t *ra = &g_ar[0];
+    assert(ra->handle[0] == uwork);
+    uint8_t dummy_cbuf[64] = {0}, sys[0x400] = {0};
+    *(int32_t *)(sys + 0x48) = 1;
+    *(int32_t *)(sys + 0x4c) = 1;
+    *(uint8_t **)(sys + 0xf8) = dummy_cbuf;
+    *(size_t *)(sys + 0x100) = sizeof dummy_cbuf;
+    ra->sys = sys;
+
+    // Case 2: ordinary double-update never waits for a render or triggers catch-up
+    update_calls = 0; update_last_r = 999;
+    uint64_t t0 = mono_ns();
+    assert(h_ars_Update(sys, NULL, 0, NULL, 0, in_plain, n_plain) == RES_OK);
+    assert(h_ars_Update(sys, NULL, 0, NULL, 0, in_plain, n_plain) == RES_OK);
+    uint64_t dt = mono_ns() - t0;
+    assert(dt < 8000000ull && atomic_load(&ra->catchups) == 0 && update_calls == 2 && !ra->effect_init_pending && atomic_load(&ra->renders) == 0);
+
+    // Case 3: new effect waits for incoming render frame, then clears pending without phase-locking next update
+    assert(h_ars_Update(sys, NULL, 0, NULL, 0, in_new, n_new) == RES_OK);
+    assert(ra->effect_init_pending == 1);
+    pthread_t th;
+    assert(!pthread_create(&th, NULL, delayed_render, ra));
+    assert(h_ars_Update(sys, NULL, 0, NULL, 0, in_plain, n_plain) == RES_OK);
+    pthread_join(th, NULL);
+    assert(update_last_r == 1 && atomic_load(&ra->catchups) == 0 && ra->effect_init_pending == 0);
+    int before_u3 = update_calls;
+    t0 = mono_ns();
+    assert(h_ars_Update(sys, NULL, 0, NULL, 0, in_plain, n_plain) == RES_OK);
+    dt = mono_ns() - t0;
+    assert(dt < 8000000ull && atomic_load(&ra->catchups) == 0 && update_calls == before_u3 + 1);
+
+    // Case 4: new effect falls back to a catch-up render before next update when no render arrives
+    assert(h_ars_Update(sys, NULL, 0, NULL, 0, in_new, n_new) == RES_OK);
+    assert(ra->effect_init_pending == 1 && atomic_load(&ra->renders) == 1);
+    assert(h_ars_Update(sys, NULL, 0, NULL, 0, in_plain, n_plain) == RES_OK);
+    assert(atomic_load(&ra->catchups) == 1 && atomic_load(&ra->renders) == 2 && update_last_r == 2 && ra->effect_init_pending == 0);
+
+    // Case 5: new effect already rendered before next update neither waits nor catches up
+    assert(h_ars_Update(sys, NULL, 0, NULL, 0, in_new, n_new) == RES_OK);
+    assert(ra->effect_init_pending == 1);
+    atomic_store(&ra->renders, 3);
+    t0 = mono_ns();
+    assert(h_ars_Update(sys, NULL, 0, NULL, 0, in_plain, n_plain) == RES_OK);
+    dt = mono_ns() - t0;
+    assert(dt < 8000000ull && atomic_load(&ra->catchups) == 1 && ra->effect_init_pending == 0);
+
+    sdk_work = uwork; join_slot = 0;
+    h_ar_Close(uhandle[0], uhandle[1]);
+    assert(!ra->handle[0] && !ra->sys && !map_key);
+    free(uwork);
 }
 
 int main(void) {
@@ -229,6 +361,7 @@ int main(void) {
     assert(joins == j + 3 && !g_ar[0].handle[0] && allocations == a && !map_key);
     free(work2);
     free(work);
-    puts("audren work buffer: Horizon sizing fixtures, both opens, nested open, failures, close lifetime and two renderers at once passed");   // PEANUTS
+    test_update_gating();
+    puts("audren work buffer: Horizon sizing fixtures, both opens, nested open, failures, close lifetime, two renderers, and RequestUpdate is_new gating passed");   // PEANUTS
     return 0;
 }

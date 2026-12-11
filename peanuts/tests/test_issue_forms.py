@@ -8,6 +8,7 @@ written files are then only out of date, which .github/workflows/catalog.yml fix
 from pathlib import Path
 import importlib.util
 import json
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,6 +68,19 @@ class Catalog(unittest.TestCase):
         # Super Mario Bros. Wonder's profile knows several builds; Android plays 1.2.1 and 1.2.0, which ships the same main (android_builds)
         wonder = next(g for g in self.catalog['games'] if g['title_id'] == '010015100B514000')
         self.assertEqual([b['version'] for b in wonder['builds']], ['v327680', 'v262144'])
+
+    def test_android_resource_uses_the_builds_title_selection(self):
+        snk, sonic, program = '010027F00AD6C000', '01005EA01C0FC000', '01005EA01C0FC001'
+        with tempfile.TemporaryDirectory() as tmp:
+            resource = Path(tmp) / 'raw' / 'peanuts_games.json'
+            self.assertEqual(catalog_mod.main(['--android-resource', str(resource), ','.join((snk, sonic, program))]), 0)
+            catalog = json.loads(resource.read_text(encoding='utf-8'))
+        games = {g['title_id']: g for g in catalog['games']}
+        self.assertEqual(set(games), {snk, sonic})
+        self.assertEqual(games[snk]['name'], 'SNK HEROINES Tag Team Frenzy')
+        self.assertEqual(games[snk]['builds'][0]['display'], '1.40')
+        self.assertEqual(games[sonic], next(g for g in self.catalog['games'] if g['title_id'] == sonic))
+        self.assertEqual(catalog['app_version'], self.catalog['app_version'])
 
     def test_the_written_catalog_and_tables(self):
         path = ROOT / 'peanuts/games.json'

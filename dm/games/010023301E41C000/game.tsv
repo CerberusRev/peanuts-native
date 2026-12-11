@@ -1,0 +1,23 @@
+# Fate/stay night REMASTERED, 1.4.2 b391 (v655360), Nintendo SDK 16.2.6.
+
+title_id	010023301E41C000
+program_id	010023301E41C000
+name	Fate/stay night REMASTERED
+ipa	FatestaynightREMASTERED.ipa
+app_category	public.app-category.games
+
+build	v655360	1.4.2 b391	main=ef0f1c1acd5ea24522df06057ab7fd3c	subsdk3=220d36873cbb6d5dc39a9a37127ea80d	sdk=a5cb2175cad2ca2afdd4c13577dbd079
+package	v655360
+shader_versions	v655360
+
+modules	main subsdk3 sdk
+romfs_marker	obb/pack/saber.dat
+
+# Initial memory layout from the local executable survey.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+shader_note	No NVN shaders. The game uses desktop OpenGL.

@@ -9,6 +9,10 @@ typedef struct aa_out *au_t; typedef int32_t au_status_t;   // an AAudio stream 
 #include <stdatomic.h>
 #include <unistd.h>
 
+// PEANUTS: direct AudioOut pace following (dm/peanuts/peanuts_audiosync.c; absent in builds without dm/peanuts)
+__attribute__((weak)) void pn_as_direct_step(double consumed_ns);
+__attribute__((weak)) double pn_as_direct_ratio(void);
+
 enum { FMT_PCM16 = 2, STATE_STARTED = 0, STATE_STOPPED = 1, RATE = 48000 };
 enum { BK_NONE, BK_AU, BK_NULL };   // what is consuming an output's queue right now (aout.backend)
 
@@ -40,6 +44,7 @@ typedef struct {
     uint64_t wd_n, wd_t;               // watchdog: callback count last seen and when it last moved (under g_aos_lock)
     int stalled, retry_ms; uint64_t retry_at;   // the device stopped calling back (or would not start): the silent sink stands in and the watchdog retries the AudioUnit at retry_at, backing off
     int host_out;                      // PEANUTS: the in-process audio renderer's output (dm_pcmout_open): no feeder ring by default (aa_open)
+    _Atomic uint64_t paced_frames;     // PEANUTS: guest 48 kHz frames consumed by direct AudioOut callbacks since the last watchdog tick
 } aout;
 
 // Registry of open outputs: suspended / resumed all at once by the front-end lifecycle (going to background).
@@ -224,16 +229,23 @@ static aaudio_data_callback_result_t aa_render(AAudioStream *s, void *ctx, void 
             a->st_fmin = ~0u; a->st_fmax = 0; a->st_qsum = a->st_count = 0; a->st_u0 = un; a->st_ub0 = ubb;
         } }
     uint64_t fb = 2u * (uint64_t)o->ch;
-    if (o->rate == RATE) aa_take(o, data, (uint64_t)frames);   // PEANUTS: from the ring (was pull_device)
-    else {
-        int16_t *d = data; uint32_t left = (uint32_t)frames;
+    double tempo = (!a->host_out && o->scratch && pn_as_direct_ratio) ? pn_as_direct_ratio() : 1.0;
+    if (tempo < 0.95 || tempo > 1.05) tempo = 1.0;
+    if (o->rate == RATE && (!o->scratch || a->host_out)) {
+        aa_take(o, data, (uint64_t)frames);   // PEANUTS: from the ring (was pull_device)
+        atomic_fetch_add_explicit(&a->paced_frames, (uint64_t)frames, memory_order_relaxed);
+    } else {
+        o->rs.step = (uint32_t)(((double)RATE * tempo * 65536.0) / (double)o->rate + 0.5);
+        int16_t *d = data; uint32_t left = (uint32_t)frames; uint64_t pulled = 0;
         while (left) {
             uint32_t n = left, need = rs_need(&o->rs, n);
             while (need > o->scratch_frames && n > 1) { n /= 2; need = rs_need(&o->rs, n); }
-            aa_take(o, (uint8_t *)o->scratch, (uint64_t)need);   // PEANUTS: from the ring (was pull_device)
+            if (need) aa_take(o, (uint8_t *)o->scratch, (uint64_t)need);   // PEANUTS: from the ring (was pull_device)
             rs_run(&o->rs, o->scratch, need, d, n);
+            pulled += need;
             d += (size_t)n * o->ch; left -= n;
         }
+        atomic_fetch_add_explicit(&a->paced_frames, pulled, memory_order_relaxed);
     }
     { static int mute = -1; if (mute < 0) { const char *e = getenv("DM_AUDIO_MUTE"); mute = e && atoi(e); }
       if (mute) memset(data, 0, (size_t)frames * fb); }
@@ -273,7 +285,7 @@ static aaudio_result_t aa_open(struct aa_out *o) {
     if (r != AAUDIO_OK) { aaudio_result_t r0 = r; r = aa_try(o, 0); if (r == AAUDIO_OK) LOG("[RED] audio #%d: no 48 kHz stream (%s): resampling to the device's rate", o->a->id, AAudio_convertResultToText(r0)); }
     if (r != AAUDIO_OK) { LOG("[RED] audio #%d: AAudio cannot open an output stream (%s)", o->a->id, AAudio_convertResultToText(r)); atomic_store(&o->lost, 1); return r; }
     o->rate = AAudioStream_getSampleRate(o->s);
-    if (o->rate != RATE) {
+    if (o->rate != RATE || (!o->a->host_out && pn_as_direct_ratio)) {
         rs_init(&o->rs, RATE, o->rate, o->ch);
         int32_t cap = AAudioStream_getBufferCapacityInFrames(o->s); if (cap < 256) cap = 256;
         o->scratch_frames = (uint32_t)((int64_t)cap * RATE / o->rate) + 8;
@@ -405,8 +417,17 @@ static void *au_watchdog(void *p) {
         usleep((dm_guest_suspended() ? 10 : 1) * WD_TICK_MS * 1000);   // suspended (dm_guest_suspend): every 0.5 s, the outputs stand still
         pthread_mutex_lock(&g_aos_lock);
         uint64_t t = now_ns();
+#if !PLAT_APPLE
+        uint64_t direct_frames = 0; int have_direct = 0;
+#endif
         for (int i = 0; i < AOMAX; i++) {
             aout *a = g_aos[i]; if (!a || !a->au) continue;
+#if !PLAT_APPLE
+            if (!have_direct && !a->host_out && a->backend == BK_AU && !g_suspended) {
+                direct_frames = atomic_exchange_explicit(&a->paced_frames, 0, memory_order_relaxed);
+                have_direct = 1;
+            }
+#endif
             uint64_t n = atomic_load_explicit(&a->cb_n, memory_order_relaxed);
             int lost = 0;
             if (a->au && atomic_load(&((struct aa_out *)a->au)->lost)) lost = 1;
@@ -427,6 +448,9 @@ static void *au_watchdog(void *p) {
             }
         }
         pthread_mutex_unlock(&g_aos_lock);
+#if !PLAT_APPLE
+        if (have_direct && pn_as_direct_step) pn_as_direct_step((double)direct_frames * (1e9 / RATE));
+#endif
         stats_drain();
     }
     return NULL;
@@ -458,6 +482,7 @@ static Result au_open_at(void *g, void *ev, const char *name, const uint8_t *par
     atomic_init(&a->null_run, 0); atomic_init(&a->notify_run, 1);
     atomic_init(&a->notify_pending, 0); atomic_init(&a->notify_armed, 0);
     atomic_init(&a->st_pending, 0);
+    atomic_init(&a->paced_frames, 0);
     a->notify_sem = plat_sem_create(0); a->id = atomic_fetch_add(&nopen, 1);
     pthread_create(&a->notify_th, NULL, event_notify, a);
     if (ev) hle_bind_system_event(ev, 1);   // Buffer release event: bind a kernel event on the guest thread (auto-clear), afterwards signaled by the audio thread
