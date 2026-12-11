@@ -6,7 +6,7 @@ which is MIT-licensed ([MIT license](../LICENSES/MIT.txt)).
 **The Android build that includes LSFG is GPL-3.0-or-later.** By default the host links Lossless Scaling frame generation, a C port of
 [Eden](https://git.eden-emu.dev/eden-emu/eden)'s implementation (itself based on [lsfg-vk](https://github.com/PancakeTAS/lsfg-vk)), in
 [`dm/gfx/vk_android/lsfg`](../dm/gfx/vk_android/lsfg/LICENSE.md), licensed GPL-3.0-or-later. An APK or `libnxhost.so` built with it is therefore distributed as a
-whole under the GNU General Public License, version 3 or later ([GNU GPL version 3 text](../LICENSE)); whoever passes such an APK on must offer its
+whole under the GNU General Public License, version 3 or later ([GNU GPL version 3 text](../dm/gfx/vk_android/lsfg/COPYING)); whoever passes such an APK on must offer its
 complete source (this repository at the commit in the build tag). The MIT files keep their MIT license on their own; the rest of nxnative (the Mac and iPhone
 builds) stays MIT. `./gradlew apk -PnxLsfg=false` builds an APK without LSFG; it is still GPL-3.0-or-later as a whole when it carries the on-device packer, whose translator is GPL too (below).
 

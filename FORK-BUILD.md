@@ -1,6 +1,6 @@
-# Peanuts Native Fork 0.2.0
+# Peanuts Native Fork 0.2.0.1
 
-This release is based on upstream `v0.2.0-1` (`24f42e1b`). It includes 238 title profiles, 40 of them added by the fork. The production package is `dev.nxnative.android.peanutsfork`, with version name `0.2.0` and version code `200000`.
+This release is based on upstream `v0.2.0-1` (`24f42e1b`). It includes 238 title profiles, 40 of them added by the fork. The production package is `dev.nxnative.android.peanutsfork`, with version name `0.2.0.1` and version code `200001`.
 
 ## Build on Windows
 
@@ -23,12 +23,12 @@ Set `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, and `NX_SIGN_PASS` in the build environmen
 ```powershell
 Set-Location .\android\app
 .\gradlew.bat --no-daemon apk -PnxApp=peanuts -PnxRelease=true -PnxAppId=peanutsfork `
-    '-PnxLabel=Peanuts Native Fork' '-PnxVersion=0.2.0' '-PnxVersionCode=200000' `
+    '-PnxLabel=Peanuts Native Fork' '-PnxVersion=0.2.0.1' '-PnxVersionCode=200001' `
     -PnxPackEngine=native -PnxGenericHost=true -PnxKits=bundled -PnxModKits=false -PnxAmiiboArt=false `
     '-PnxKitsRepo=CerberusRev/peanuts-native' "-PnxKitsKey=$kitKey" "-PnxGames=$profiles" "-PnxPackStage=$stage"
 ```
 
-The output is `android/app/out/peanuts-native-0.2.0.apk`. To build an isolated test package, use `-PnxAppId=peanutsfork020test` with a test version and version code.
+The output is `android/app/out/peanuts-native-0.2.0.1.apk`. To build an isolated test package, use `-PnxAppId=peanutsfork020test` with a test version and version code.
 
 ## Device checks for a production update
 
