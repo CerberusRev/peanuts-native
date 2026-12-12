@@ -287,7 +287,11 @@ int nvn_tbuf_rows(uint64_t n, uint32_t bpb, uint32_t align, uint32_t *w, uint32_
 
 size_t nvn_tex_linear_stride(const nvn_texdesc *d, const nvn_texlayout *l, size_t fallback) {
     if (d->stride) return d->stride;
-    if (d->height && (d->flags & 0x50)) return (size_t)(l->layer_size / d->height);
+    if (l && (d->flags & 0x50)) {
+        unsigned dpl; int layered; uint32_t w, h, z;
+        shape(d, &dpl, &layered, &w, &h, &z);
+        if (h) return (size_t)(l->layer_size / h);
+    }
     return fallback;
 }
 

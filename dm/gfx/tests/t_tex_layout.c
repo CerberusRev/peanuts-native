@@ -172,6 +172,40 @@ static int test_linear_writes(int *total_checks) {
         }
     }
 
+    // 4b. Single-row row-width guard (x + bytes > stride) with dst_off + span <= l->size.
+    checks++;
+    {
+        nvn_texdesc d_small = {.target = 1, .format = 0x25, .flags = 0x10, .width = 5, .height = 4, .depth = 1, .levels = 1, .stride = 16};
+        nvn_texlayout l_small; nvn_tex_layout(&d_small, &l_small);
+        uint8_t dst[64], src[20];
+        memset(dst, 0xA5, sizeof dst);
+        memset(src, 0x33, sizeof src);
+        reset_prepare();
+        int rc = nvn_tex_write_linear(&d_small, &l_small, 0, 0, 0, 0, 0, 5, 1, 1, 0, dst, src, NULL, NULL, rec_prepare);
+        if (l_small.size != 64 || rc != -2 || prep_calls != 0 || !check_fill(dst, sizeof dst, 0xA5)) {
+            fail++;
+            printf("FAIL single-row row-width guard (5x1): size=%llu rc=%d prep=%d\n",
+                   (unsigned long long)l_small.size, rc, prep_calls);
+        }
+    }
+
+    // 4c. Non-zero xoffset row-width guard (bytes <= stride, x + bytes > stride, dst_off + span <= l->size).
+    checks++;
+    {
+        nvn_texdesc d_small = {.target = 1, .format = 0x25, .flags = 0x10, .width = 5, .height = 4, .depth = 1, .levels = 1, .stride = 16};
+        nvn_texlayout l_small; nvn_tex_layout(&d_small, &l_small);
+        uint8_t dst[64], src[16];
+        memset(dst, 0xA5, sizeof dst);
+        memset(src, 0x44, sizeof src);
+        reset_prepare();
+        int rc = nvn_tex_write_linear(&d_small, &l_small, 0, 0, 1, 0, 0, 4, 1, 1, 0, dst, src, NULL, NULL, rec_prepare);
+        if (l_small.size != 64 || rc != -2 || prep_calls != 0 || !check_fill(dst, sizeof dst, 0xA5)) {
+            fail++;
+            printf("FAIL xoffset row-width guard (x=1, 4x1): size=%llu rc=%d prep=%d\n",
+                   (unsigned long long)l_small.size, rc, prep_calls);
+        }
+    }
+
     // 5. Empty and invalid regions (out-of-bounds, non-2D target, nonzero level/layer/zoffset, compressed format).
     checks++;
     {
@@ -198,6 +232,19 @@ static int test_linear_writes(int *total_checks) {
             fail++;
             printf("FAIL empty/invalid regions: empty=(%d,%d) oob=%d lvl=%d lay=%d z=%d 3d=%d bc1=%d prep=%d\n",
                    rc_empty_w, rc_empty_h, rc_oob, rc_lvl, rc_lay, rc_z, rc_3d, rc_bc1, prep_calls);
+        }
+    }
+
+    // 6. 1D_ARRAY implicit stride (LINEAR, stride = 0; height stores layer count, not row count).
+    checks++;
+    {
+        nvn_texdesc d_1da = {.target = 3, .format = 0x25, .flags = 0x10, .width = 64, .height = 4, .depth = 1, .levels = 1, .stride = 0};
+        nvn_texlayout l_1da; nvn_tex_layout(&d_1da, &l_1da);
+        size_t stride = nvn_tex_linear_stride(&d_1da, &l_1da, 0);
+        if (stride != 256) {
+            fail++;
+            printf("FAIL 1D_ARRAY implicit stride: got=%zu want=256 (layer_size=%llu)\n",
+                   stride, (unsigned long long)l_1da.layer_size);
         }
     }
 
